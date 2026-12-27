@@ -11,6 +11,10 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -349,53 +353,116 @@
         </p>
       </div>
 
-      <!-- Two Access Portals -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <!-- Card Leila (Personal) -->
-        <div class="glass-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-5 border-gold-400/30 hover:border-gold-400/60 transition shadow-xl">
-          <div class="space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="badge-gold text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">Personal / Gestão</span>
-              <i data-lucide="shield-check" class="w-5 h-5 text-gold-400"></i>
-            </div>
-            <h2 class="text-xl font-extrabold text-white">Acesso da Leila</h2>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              Monte e edite fichas A/B/C/D, defina o treino de cada dia da semana, cadastre alunos e acompanhe quem concluiu o treino e por quanto tempo treinou.
-            </p>
-          </div>
-          <div class="space-y-3">
-            <div>
-              <label for="login-pin" class="text-[11px] text-slate-400 block mb-1">PIN de acesso (padrão: <span class="text-gold-400 font-mono">1234</span>)</label>
-              <input id="login-pin" type="password" inputmode="numeric" maxlength="8" placeholder="Digite o PIN (1234)" class="input-dark font-mono tracking-widest" onkeydown="if(event.key==='Enter') enterAsLeila()" />
-            </div>
-            <button onclick="enterAsLeila()" class="btn-gold w-full py-3 text-sm flex items-center justify-center gap-2">
-              <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-              <span>Entrar como Leila</span>
-            </button>
-          </div>
+      <!-- Status Badge Firebase -->
+      <div id="fb-status-pill" class="flex justify-center">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-obsidian-850 border border-obsidian-700 text-slate-300">
+          <span id="fb-status-dot" class="w-2 h-2 rounded-full bg-gold-400"></span>
+          <span id="fb-status-text">Modo Local ativo — cole suas chaves Firebase no index.html para conectar na nuvem</span>
+        </span>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="w-full max-w-xl mx-auto">
+        <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-obsidian-900 border border-obsidian-800 mb-4">
+          <button type="button" data-authtab="email" onclick="switchAuthTab('email')" class="auth-tab py-2.5 px-2 rounded-xl text-xs font-bold transition bg-rosefit-500 text-white">
+            Entrar com E-mail
+          </button>
+          <button type="button" data-authtab="signup" onclick="switchAuthTab('signup')" class="auth-tab py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">
+            Criar Conta
+          </button>
+          <button type="button" data-authtab="quick" onclick="switchAuthTab('quick')" class="auth-tab py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">
+            Acesso Rápido
+          </button>
         </div>
 
-        <!-- Card Aluno(a) -->
-        <div class="glass-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-5 border-rosefit-500/30 hover:border-rosefit-500/60 transition shadow-xl">
-          <div class="space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="badge-rose text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">Área de Treino</span>
-              <i data-lucide="dumbbell" class="w-5 h-5 text-rosefit-400"></i>
-            </div>
-            <h2 class="text-xl font-extrabold text-white">Acesso do(a) Aluno(a)</h2>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              Veja seu cronograma da semana, abra os exercícios do dia, clique em <strong class="text-slate-200">Iniciar / Pausar</strong> para cronometrar seu treino e marque cada exercício concluído.
-            </p>
+        <!-- TAB: ENTRAR COM E-MAIL -->
+        <div id="auth-panel-email" class="glass-card rounded-3xl p-6 sm:p-7 shadow-xl border border-obsidian-700 space-y-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-white">Entrar na sua conta</h2>
+            <p class="text-xs text-slate-400 mt-1">Use seu e-mail e senha para acessar sua ficha conectada ou o painel da Leila.</p>
           </div>
-          <div class="space-y-3">
+          <form onsubmit="handleEmailLogin(event)" class="space-y-3.5">
             <div>
-              <label for="login-student-select" class="text-[11px] text-slate-400 block mb-1">Selecione seu nome</label>
-              <select id="login-student-select" class="input-dark font-medium"></select>
+              <label for="auth-login-email" class="text-[11px] font-medium text-slate-300 block mb-1">E-mail</label>
+              <input id="auth-login-email" type="email" autocomplete="email" required placeholder="voce@exemplo.com" class="input-dark py-3" />
             </div>
-            <button onclick="enterAsStudent()" class="btn-primary w-full py-3 text-sm flex items-center justify-center gap-2">
-              <i data-lucide="play" class="w-4 h-4"></i>
-              <span>Entrar no Meu Treino</span>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="auth-login-pass" class="text-[11px] font-medium text-slate-300">Senha</label>
+                <button type="button" onclick="handlePasswordReset()" class="text-[11px] text-gold-400 hover:underline">Esqueci minha senha</button>
+              </div>
+              <input id="auth-login-pass" type="password" autocomplete="current-password" required minlength="6" placeholder="••••••••" class="input-dark py-3" />
+            </div>
+            <div id="auth-login-error" class="hidden text-xs text-rosefit-400 bg-rosefit-500/10 border border-rosefit-500/30 rounded-xl px-3 py-2"></div>
+            <button type="submit" id="btn-email-login" class="btn-primary w-full py-3.5 text-sm flex items-center justify-center gap-2">
+              <i data-lucide="log-in" class="w-4 h-4"></i>
+              <span>Entrar</span>
             </button>
+          </form>
+        </div>
+
+        <!-- TAB: CRIAR CONTA -->
+        <div id="auth-panel-signup" class="hidden glass-card rounded-3xl p-6 sm:p-7 shadow-xl border border-obsidian-700 space-y-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-white">Criar nova conta</h2>
+            <p class="text-xs text-slate-400 mt-1">Cadastre-se como aluno(a) para receber os treinos da Leila.</p>
+          </div>
+          <form onsubmit="handleEmailSignup(event)" class="space-y-3">
+            <div>
+              <label for="auth-signup-name" class="text-[11px] font-medium text-slate-300 block mb-1">Nome completo</label>
+              <input id="auth-signup-name" type="text" required placeholder="Ex: Maria Souza" class="input-dark py-2.5" />
+            </div>
+            <div>
+              <label for="auth-signup-email" class="text-[11px] font-medium text-slate-300 block mb-1">E-mail</label>
+              <input id="auth-signup-email" type="email" autocomplete="email" required placeholder="voce@exemplo.com" class="input-dark py-2.5" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="auth-signup-pass" class="text-[11px] font-medium text-slate-300 block mb-1">Senha (mín. 6)</label>
+                <input id="auth-signup-pass" type="password" autocomplete="new-password" required minlength="6" placeholder="••••••••" class="input-dark py-2.5" />
+              </div>
+              <div>
+                <label for="auth-signup-confirm" class="text-[11px] font-medium text-slate-300 block mb-1">Confirmar senha</label>
+                <input id="auth-signup-confirm" type="password" autocomplete="new-password" required minlength="6" placeholder="••••••••" class="input-dark py-2.5" />
+              </div>
+            </div>
+            <div id="auth-signup-error" class="hidden text-xs text-rosefit-400 bg-rosefit-500/10 border border-rosefit-500/30 rounded-xl px-3 py-2"></div>
+            <button type="submit" id="btn-email-signup" class="btn-gold w-full py-3.5 text-sm flex items-center justify-center gap-2">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>Criar Conta e Entrar</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- TAB: ACESSO RÁPIDO (DEMO / TESTE) -->
+        <div id="auth-panel-quick" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-4 border-gold-400/30">
+            <div class="space-y-2">
+              <span class="badge-gold text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full">Personal</span>
+              <h3 class="text-lg font-extrabold text-white">Acesso da Leila</h3>
+              <p class="text-[11px] text-slate-400">Monte fichas e acompanhe o tempo de treino dos alunos.</p>
+            </div>
+            <div class="space-y-2.5">
+              <input id="login-pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (padrão: 1234)" class="input-dark font-mono tracking-widest text-xs" onkeydown="if(event.key==='Enter') enterAsLeila()" />
+              <button onclick="enterAsLeila()" class="btn-gold w-full py-2.5 text-xs flex items-center justify-center gap-1.5">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                <span>Entrar como Leila</span>
+              </button>
+            </div>
+          </div>
+          <div class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-4 border-rosefit-500/30">
+            <div class="space-y-2">
+              <span class="badge-rose text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full">Aluno(a)</span>
+              <h3 class="text-lg font-extrabold text-white">Área de Treino</h3>
+              <p class="text-[11px] text-slate-400">Veja os dias da semana, marque exercícios e cronometre.</p>
+            </div>
+            <div class="space-y-2.5">
+              <select id="login-student-select" class="input-dark text-xs font-medium"></select>
+              <button onclick="enterAsStudent()" class="btn-primary w-full py-2.5 text-xs flex items-center justify-center gap-1.5">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span>Entrar no Treino</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -618,6 +685,292 @@
     // =========================================================================
     // CONSTANTES & BIBLIOTECA
     // =========================================================================
+
+    // =========================================================================
+    // CONFIGURAÇÃO DO FIREBASE & GOOGLE ANALYTICS 4
+    // =========================================================================
+    // PASSO A PASSO: Quando criar seu projeto no Firebase Console, substitua
+    // os valores abaixo pelos dados do seu app Web ("firebaseConfig").
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAkjj8bVI9lqrJSQJIvN8y_qarvJOOt5O8",
+      authDomain: "leila-fit.firebaseapp.com",
+      projectId: "leila-fit",
+      storageBucket: "leila-fit.firebasestorage.app",
+      messagingSenderId: "913793045647",
+      appId: "1:913793045647:web:1530c4ee0107bdc28e8cfa",
+      measurementId: "G-T6MJS43YB7"
+    };
+
+    // Coloque aqui o e-mail da Leila (quem entrar com este e-mail abre o Painel da Personal)
+    const LEILA_ADMIN_EMAIL = "leila@leilafit.com";
+
+    let fbEnabled = false;
+    let fbAuth = null;
+    let fbDb = null;
+    let fbAnalytics = null;
+    let fbUnsubscribe = null;
+    let isApplyingCloudUpdate = false;
+
+    function isFirebaseConfigured() {
+      return FIREBASE_CONFIG &&
+             FIREBASE_CONFIG.apiKey &&
+             !FIREBASE_CONFIG.apiKey.includes('COLE_SUA_API_KEY') &&
+             typeof firebase !== 'undefined';
+    }
+
+    function initFirebase() {
+      if (!isFirebaseConfigured()) {
+        updateFirebaseStatusBadge(false);
+        return;
+      }
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+        if (FIREBASE_CONFIG.measurementId && !FIREBASE_CONFIG.measurementId.includes('XXXX') && typeof firebase.analytics === 'function') {
+          fbAnalytics = firebase.analytics();
+        }
+        fbEnabled = true;
+        updateFirebaseStatusBadge(true);
+
+        fbAuth.onAuthStateChanged((user) => {
+          if (user) {
+            onCloudUserAuthenticated(user);
+          } else if (fbUnsubscribe) {
+            fbUnsubscribe();
+            fbUnsubscribe = null;
+          }
+        });
+      } catch (err) {
+        console.warn('Erro ao iniciar Firebase:', err);
+        fbEnabled = false;
+        updateFirebaseStatusBadge(false);
+      }
+    }
+
+    function updateFirebaseStatusBadge(connected) {
+      const dot = document.getElementById('fb-status-dot');
+      const txt = document.getElementById('fb-status-text');
+      if (!dot || !txt) return;
+      if (connected) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        txt.textContent = 'Firebase & Google Analytics conectados na nuvem';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-gold-400';
+        txt.textContent = 'Modo Local ativo — cole suas chaves Firebase no index.html para conectar na nuvem';
+      }
+    }
+
+    function trackEvent(eventName, params = {}) {
+      try {
+        if (fbAnalytics) fbAnalytics.logEvent(eventName, params);
+      } catch (e) { /* ignore analytics errors */ }
+    }
+
+    function pushStateToCloud() {
+      if (!fbEnabled || !fbDb || isApplyingCloudUpdate) return;
+      try {
+        const cleanPayload = {
+          students: state.students,
+          library: state.library,
+          adminPin: state.adminPin || '1234',
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        fbDb.collection('leila_fit').doc('dados_app').set(cleanPayload, { merge: true });
+      } catch (e) {
+        console.warn('Erro ao salvar na nuvem:', e);
+      }
+    }
+
+    function subscribeToCloud() {
+      if (!fbEnabled || !fbDb || fbUnsubscribe) return;
+      fbUnsubscribe = fbDb.collection('leila_fit').doc('dados_app').onSnapshot((doc) => {
+        if (!doc.exists) {
+          pushStateToCloud();
+          return;
+        }
+        const data = doc.data();
+        if (!data || !Array.isArray(data.students) || data.students.length === 0) return;
+        isApplyingCloudUpdate = true;
+        state.students = data.students;
+        if (Array.isArray(data.library) && data.library.length) state.library = data.library;
+        if (data.adminPin) state.adminPin = data.adminPin;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        if (state.role) renderApp();
+        setTimeout(() => { isApplyingCloudUpdate = false; }, 120);
+      });
+    }
+
+    function onCloudUserAuthenticated(user) {
+      subscribeToCloud();
+      const email = (user.email || '').toLowerCase();
+      if (email === LEILA_ADMIN_EMAIL.toLowerCase()) {
+        state.role = 'admin';
+      } else {
+        let stu = state.students.find(x => (x.email || '').toLowerCase() === email);
+        if (!stu) {
+          const newId = uid('stu');
+          const tpl = buildTemplateWorkouts('FULLBODY');
+          stu = {
+            id: newId,
+            name: user.displayName || email.split('@')[0],
+            email: email,
+            age: 0, sex: 'F', phone: '',
+            goal: 'Em definição com a Leila', level: 'Iniciante', frequency: '3x / semana',
+            startDate: getTodayISO(),
+            renewDate: new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10),
+            restrictions: '',
+            generalNotes: 'Bem-vindo(a) ao Leila Fit! Sua ficha personalizada será ajustada pela Leila.',
+            weeklySchedule: tpl.schedule,
+            workouts: tpl.workouts,
+            activeSession: { status: 'idle', workoutKey: null, dayKey: null, elapsedSeconds: 0, startedAtMs: null },
+            completedLog: [], completedExercises: {}, assessments: []
+          };
+          state.students.unshift(stu);
+          saveState();
+        }
+        state.activeStudentId = stu.id;
+        state.role = 'student';
+        state.studentTab = 'treino';
+        state.studentSelectedDay = getTodayWeekKey();
+      }
+      saveState();
+      renderApp();
+    }
+
+    function switchAuthTab(tab) {
+      document.querySelectorAll('.auth-tab').forEach(b => {
+        const active = b.dataset.authtab === tab;
+        b.className = `auth-tab py-2.5 px-2 rounded-xl text-xs font-bold transition ${
+          active ? 'bg-rosefit-500 text-white shadow' : 'text-slate-400 hover:text-white'
+        }`;
+      });
+      document.getElementById('auth-panel-email')?.classList.toggle('hidden', tab !== 'email');
+      document.getElementById('auth-panel-signup')?.classList.toggle('hidden', tab !== 'signup');
+      document.getElementById('auth-panel-quick')?.classList.toggle('hidden', tab !== 'quick');
+      lucide.createIcons();
+    }
+
+    function showAuthError(elId, msg) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function handleEmailLogin(e) {
+      e.preventDefault();
+      showAuthError('auth-login-error', '');
+      const email = (document.getElementById('auth-login-email').value || '').trim().toLowerCase();
+      const pass = document.getElementById('auth-login-pass').value || '';
+
+      if (fbEnabled && fbAuth) {
+        fbAuth.signInWithEmailAndPassword(email, pass)
+          .then(() => {
+            trackEvent('login', { method: 'email' });
+            showToast('Login realizado com sucesso!');
+          })
+          .catch((err) => {
+            const msg = err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found'
+              ? 'E-mail ou senha incorretos.'
+              : 'Não foi possível entrar: ' + (err.message || 'verifique seus dados.');
+            showAuthError('auth-login-error', msg);
+          });
+        return;
+      }
+
+      // Fallback local mode when Firebase keys aren't pasted yet
+      if (email === LEILA_ADMIN_EMAIL.toLowerCase()) {
+        state.role = 'admin';
+        saveState(); renderApp();
+        showToast('Bem-vinda, Leila! (Modo Local)');
+        return;
+      }
+      const stu = state.students.find(x => (x.email || '').toLowerCase() === email);
+      if (stu) {
+        state.activeStudentId = stu.id;
+        state.role = 'student';
+        state.studentTab = 'treino';
+        state.studentSelectedDay = getTodayWeekKey();
+        saveState(); renderApp();
+        showToast(`Bons treinos, ${stu.name}! (Modo Local)`);
+      } else {
+        showAuthError('auth-login-error', 'Conta não encontrada neste navegador. Use "Criar Conta" ou "Acesso Rápido".');
+      }
+    }
+
+    function handleEmailSignup(e) {
+      e.preventDefault();
+      showAuthError('auth-signup-error', '');
+      const name = (document.getElementById('auth-signup-name').value || '').trim();
+      const email = (document.getElementById('auth-signup-email').value || '').trim().toLowerCase();
+      const pass = document.getElementById('auth-signup-pass').value || '';
+      const confirm = document.getElementById('auth-signup-confirm').value || '';
+
+      if (pass !== confirm) {
+        showAuthError('auth-signup-error', 'As senhas não coincidem.');
+        return;
+      }
+
+      if (fbEnabled && fbAuth) {
+        fbAuth.createUserWithEmailAndPassword(email, pass)
+          .then((cred) => {
+            if (cred.user && name) cred.user.updateProfile({ displayName: name });
+            trackEvent('sign_up', { method: 'email' });
+            showToast('Conta criada com sucesso!');
+          })
+          .catch((err) => {
+            const msg = err.code === 'auth/email-already-in-use'
+              ? 'Este e-mail já está cadastrado.'
+              : 'Erro ao criar conta: ' + (err.message || '');
+            showAuthError('auth-signup-error', msg);
+          });
+        return;
+      }
+
+      // Local signup mode
+      if (state.students.some(x => (x.email || '').toLowerCase() === email)) {
+        showAuthError('auth-signup-error', 'Já existe uma conta com este e-mail.');
+        return;
+      }
+      const newId = uid('stu');
+      const tpl = buildTemplateWorkouts('FULLBODY');
+      state.students.unshift({
+        id: newId, name, email,
+        age: 0, sex: 'F', phone: '',
+        goal: 'Em definição com a Leila', level: 'Iniciante', frequency: '3x / semana',
+        startDate: getTodayISO(),
+        renewDate: new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10),
+        restrictions: '',
+        generalNotes: 'Bem-vindo(a) ao Leila Fit! A Leila poderá personalizar sua ficha aqui.',
+        weeklySchedule: tpl.schedule, workouts: tpl.workouts,
+        activeSession: { status: 'idle', workoutKey: null, dayKey: null, elapsedSeconds: 0, startedAtMs: null },
+        completedLog: [], completedExercises: {}, assessments: []
+      });
+      state.activeStudentId = newId;
+      state.role = 'student';
+      state.studentTab = 'treino';
+      state.studentSelectedDay = getTodayWeekKey();
+      saveState(); renderApp();
+      showToast(`Conta criada! Bons treinos, ${name}.`);
+    }
+
+    function handlePasswordReset() {
+      const email = (document.getElementById('auth-login-email')?.value || '').trim();
+      if (!email) {
+        showAuthError('auth-login-error', 'Digite seu e-mail acima para receber o link de redefinição.');
+        return;
+      }
+      if (fbEnabled && fbAuth) {
+        fbAuth.sendPasswordResetEmail(email)
+          .then(() => showToast('Link de recuperação enviado para seu e-mail!', 'info'))
+          .catch(() => showAuthError('auth-login-error', 'Não foi possível enviar o e-mail. Verifique o endereço.'));
+      } else {
+        showToast('A recuperação por e-mail funciona após conectar o Firebase.', 'info');
+      }
+    }
+
     const STORAGE_KEY = 'leila_fit_connected_v2';
     const LOGO_PATH = '';
 
@@ -1025,6 +1378,7 @@
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+      pushStateToCloud();
     }
 
     // Sync across open browser tabs in real time!
@@ -1184,6 +1538,9 @@
         s.activeSession.elapsedSeconds += Math.floor((Date.now() - s.activeSession.startedAtMs) / 1000);
         s.activeSession.startedAtMs = Date.now();
         saveState();
+      }
+      if (fbEnabled && fbAuth && fbAuth.currentUser) {
+        fbAuth.signOut().catch(() => {});
       }
       state.role = null;
       saveState();
@@ -1493,6 +1850,7 @@
       renderStudentPortal();
       ensureSessionTicker();
       lucide.createIcons();
+      trackEvent('workout_started', { workout_key: woKey });
       showToast('Treino iniciado! Cronômetro rodando.');
     }
 
@@ -1543,6 +1901,7 @@
       saveState();
       renderStudentPortal();
       lucide.createIcons();
+      trackEvent('workout_completed', { workout_key: woKey, duration_seconds: duration, exercises_done: doneEx });
       showToast(`Treino salvo! Tempo total: ${formatDurationFriendly(duration)}`);
     }
 
@@ -1552,6 +1911,7 @@
       if (!s.completedExercises) s.completedExercises = {};
       const key = `${getTodayISO()}_${woKey}_${exId}`;
       s.completedExercises[key] = !s.completedExercises[key];
+      trackEvent('exercise_checked', { workout_key: woKey, completed: !!s.completedExercises[key] });
       saveState();
       renderStudentPortal();
       lucide.createIcons();
@@ -2734,6 +3094,7 @@
         saveState(); renderCurrentAdminView();
       });
       document.getElementById('modal-backdrop').addEventListener('click', (e) => { if (e.target.id === 'modal-backdrop') closeModal(); });
+      initFirebase();
       renderApp();
       playVinheta(true, true);
     });
