@@ -1,7 +1,7 @@
 {
-  "name": "Leila Fit — Treino Conectado",
-  "short_name": "Leila Fit",
-  "description": "Fichas de treino personalizadas, cronômetro ao vivo e acompanhamento direto com a Leila.",
+  "name": "Leyliane Fit — Treino Conectado",
+  "short_name": "Leyliane Fit",
+  "description": "Fichas de treino personalizadas, cronômetro ao vivo e acompanhamento direto com a Leyliane.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f0f13",

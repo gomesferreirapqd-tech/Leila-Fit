@@ -1,5 +1,5 @@
-// Altere o número da versão (ex: v3, v4...) sempre que publicar uma atualização no GitHub
-const CACHE_NAME = 'leila-fit-v2';
+// Versão bumped para v3 para disparar o banner "Nova atualização disponível!" nos celulares
+const CACHE_NAME = 'leila-fit-v3';
 const APP_ASSETS = [
   './',
   './index.html',
