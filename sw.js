@@ -1,4 +1,5 @@
-const CACHE_NAME = 'leila-fit-v1';
+// Altere o número da versão (ex: v3, v4...) sempre que publicar uma atualização no GitHub
+const CACHE_NAME = 'leila-fit-v2';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -10,23 +11,32 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_ASSETS).catch(() => {}))
   );
-  self.skipWaiting();
+  // NÃO chama skipWaiting() aqui para que o app mostre o banner "Nova atualização disponível"
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
+});
+
+// Recebe o clique do botão "Atualizar agora" dentro do app
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = event.request.url;
-  // Never intercept Firebase/Google API requests
-  if (url.includes('firestore.googleapis.com') || url.includes('identitytoolkit.googleapis.com') || url.includes('google-analytics.com')) {
+  if (
+    url.includes('firestore.googleapis.com') ||
+    url.includes('identitytoolkit.googleapis.com') ||
+    url.includes('google-analytics.com')
+  ) {
     return;
   }
   event.respondWith(

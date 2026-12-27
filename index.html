@@ -331,10 +331,7 @@
   <!-- ======================================================================= -->
   <!-- VINHETA DE ABERTURA OFICIAL LEILA FIT                                   -->
   <!-- ======================================================================= -->
-  <div id="intro-splash">
-    <button onclick="dismissIntro()" class="no-print absolute top-4 right-4 sm:top-5 sm:right-5 z-20 px-3.5 py-2 rounded-full bg-obsidian-800/90 border border-obsidian-600 text-xs font-semibold text-slate-300 hover:text-white hover:border-gold-400 transition">
-      Pular intro →
-    </button>
+  <div id="intro-splash" aria-label="Abertura Leila Fit">
     <div id="vinheta-stage">
       <div id="v-ring"></div>
       <svg id="v-arm" viewBox="0 0 24 24" fill="none" stroke="#c8f53c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Braço flexionando o bíceps">
@@ -345,17 +342,21 @@
       <h2 id="v-name">Leila <span>Fit</span></h2>
       <div id="v-line"></div>
     </div>
-    <div id="vinheta-hint" class="text-[11px] sm:text-xs text-slate-400 mt-1 mb-2 text-center px-4 min-h-[18px]"></div>
-    <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 px-4 w-full max-w-sm">
-      <button id="btn-vinheta-sound" onclick="playVinheta(true, true)" class="btn-gold flex-1 min-w-[140px] px-4 py-3 text-xs flex items-center justify-center gap-2 shadow-lg shadow-gold-400/20">
-        <i data-lucide="volume-2" class="w-4 h-4"></i>
-        <span>Tocar com som</span>
-      </button>
-      <button onclick="dismissIntro()" class="btn-primary flex-1 min-w-[130px] px-4 py-3 text-xs flex items-center justify-center gap-2">
-        <span>Entrar no App</span>
-        <i data-lucide="arrow-right" class="w-4 h-4"></i>
-      </button>
+  </div>
+
+
+  <!-- Banner de Nova Atualização Disponível (1 clique para atualizar) -->
+  <div id="update-banner" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] w-[92vw] max-w-md bg-obsidian-900 border border-gold-400/70 shadow-2xl shadow-gold-400/15 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span class="w-2.5 h-2.5 rounded-full bg-gold-400 animate-pulse shrink-0"></span>
+      <div class="min-w-0">
+        <div class="text-xs font-extrabold text-white leading-tight">Nova atualização disponível!</div>
+        <div class="text-[11px] text-slate-400 truncate">Toque para carregar as novidades da Leila Fit.</div>
+      </div>
     </div>
+    <button id="btn-apply-update" type="button" onclick="applyAppUpdate()" class="btn-gold px-3.5 py-2 text-xs shrink-0 whitespace-nowrap">
+      Atualizar agora
+    </button>
   </div>
 
   <!-- Toast Container -->
@@ -3171,10 +3172,7 @@
     }
 
     let vUnlockBound = false;
-    function setVinhetaHint(msg) {
-      const h = document.getElementById('vinheta-hint');
-      if (h) h.textContent = msg;
-    }
+
 
     function playVinheta(withSound = true, autoDismiss = true) {
       if (vRaf) cancelAnimationFrame(vRaf);
@@ -3196,7 +3194,6 @@
               vWhoosh(s + 0.1, 1.7, 0.25);
               vHits.forEach(h => vTone(110, 38, s + h + 0.2, 0.01, 0.6, 0.9));
               [130.81, 196, 261.63, 329.63, 392].forEach(f => vTone(f, f, s + 3, 0.15, 2.4, 0.13));
-              setVinhetaHint('');
               const loop = () => {
                 const t = Math.max(0, vAudioCtx.currentTime - s);
                 drawVinhetaFrame(t);
@@ -3218,7 +3215,7 @@
             // If browser initially keeps audio suspended, start visual immediately
             setTimeout(() => {
               if (vAudioCtx && vAudioCtx.state !== 'running' && !vRaf) {
-                startBlockedFallback(false);
+                startBlockedFallback(autoDismiss);
               }
             }, 120);
             return;
@@ -3229,7 +3226,6 @@
     }
 
     function startBlockedFallback(autoDismiss) {
-      setVinhetaHint('Toque em "Tocar com som" ou na tela para ativar o áudio.');
       startSilentVisual(autoDismiss);
       if (!vUnlockBound) {
         vUnlockBound = true;
@@ -3279,6 +3275,76 @@
       playVinheta(true, true);
     }
 
+
+    // =========================================================================
+    // DETECTOR AUTOMÁTICO DE NOVA ATUALIZAÇÃO (BANNER 1-CLIQUE)
+    // =========================================================================
+    let waitingWorker = null;
+    let isRefreshingForUpdate = false;
+
+    function showUpdateBanner(worker) {
+      waitingWorker = worker || waitingWorker;
+      const b = document.getElementById('update-banner');
+      if (b) b.classList.remove('hidden');
+    }
+
+    function applyAppUpdate() {
+      const btn = document.getElementById('btn-apply-update');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Atualizando...';
+      }
+      if (waitingWorker) {
+        waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+        // Segurança caso o evento controllerchange demore em algum navegador
+        setTimeout(() => {
+          if (!isRefreshingForUpdate) location.reload();
+        }, 1800);
+      } else {
+        // Fallback: limpa cache de assets e recarrega (mantém localStorage e login salvos!)
+        if ('caches' in window) {
+          caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).finally(() => location.reload());
+        } else {
+          location.reload();
+        }
+      }
+    }
+
+    function initAppUpdater() {
+      if (!('serviceWorker' in navigator)) return;
+      if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (isRefreshingForUpdate) return;
+        isRefreshingForUpdate = true;
+        location.reload();
+      });
+
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        // Caso já exista uma versão nova esperando ativar
+        if (reg.waiting) showUpdateBanner(reg.waiting);
+
+        // Detecta quando uma nova versão começa a baixar no fundo
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              showUpdateBanner(nw);
+            }
+          });
+        });
+
+        // Verifica atualizações automaticamente ao voltar para o app e a cada 5 min
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') reg.update().catch(() => {});
+        });
+        setInterval(() => {
+          if (navigator.onLine) reg.update().catch(() => {});
+        }, 5 * 60 * 1000);
+      }).catch(() => {});
+    }
+
     // INIT
     document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
@@ -3293,10 +3359,8 @@
       renderApp();
       playVinheta(true, true);
 
-      // Registrar Service Worker para abrir offline no celular (apenas em HTTPS)
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      }
+      // Registrar Service Worker com detecção de atualização em 1 clique
+      initAppUpdater();
     });
   </script>
 </body>
