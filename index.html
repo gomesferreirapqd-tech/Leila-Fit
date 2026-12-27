@@ -1,0 +1,2669 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leila Fit — Treino Conectado (Personal &amp; Aluno)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Poppins', 'system-ui', 'sans-serif'] },
+          colors: {
+            obsidian: {
+              950: '#0f0f13',
+              900: '#14141a',
+              850: '#191922',
+              800: '#20202b',
+              700: '#2c2c3a',
+              600: '#3e3e50',
+            },
+            rosefit: {
+              400: '#ff7fb0',
+              500: '#ff5c9a',
+              600: '#e63c7f',
+            },
+            gold: {
+              300: '#d9fb72',
+              400: '#c8f53c',
+              500: '#a8d41f',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0f0f13;
+      color: #f1f5f9;
+      font-family: 'Poppins', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #14141a; }
+    ::-webkit-scrollbar-thumb { background: #252e40; border-radius: 999px; }
+
+    .glass-card {
+      background: #16161e;
+      border: 1px solid #282836;
+    }
+    .nav-item { border-left: 3px solid transparent; }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(255,92,154,0.18) 0%, rgba(255,92,154,0.03) 100%);
+      color: #ff7fb0;
+      border-left: 3px solid #ff5c9a;
+    }
+    .badge-gold {
+      background: rgba(200,245,60,0.12);
+      color: #c8f53c;
+      border: 1px solid rgba(200,245,60,0.28);
+    }
+    .badge-rose {
+      background: rgba(255,92,154,0.14);
+      color: #ff7fb0;
+      border: 1px solid rgba(255,92,154,0.3);
+    }
+    .input-dark {
+      background: #111117;
+      border: 1px solid #252e40;
+      color: #f1f5f9;
+      border-radius: 0.625rem;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.875rem;
+      width: 100%;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input-dark:focus {
+      outline: none;
+      border-color: #ff5c9a;
+      box-shadow: 0 0 0 2px rgba(255,92,154,0.22);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #ff5c9a 0%, #e63c7f 100%);
+      color: #ffffff;
+      font-weight: 600;
+      border-radius: 0.7rem;
+      transition: transform 0.12s, filter 0.15s;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #c8f53c 0%, #a8d41f 100%);
+      color: #0f0f13;
+      font-weight: 700;
+      border-radius: 0.7rem;
+      transition: transform 0.12s, filter 0.15s;
+    }
+    .btn-gold:hover { filter: brightness(1.06); }
+    .btn-gold:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      background: #20202b;
+      color: #e2e8f0;
+      border: 1px solid #303042;
+      font-weight: 500;
+      border-radius: 0.7rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-secondary:hover { background: #232b3d; border-color: #3a4762; }
+
+    .hero-glow {
+      background: radial-gradient(circle at 50% 0%, rgba(255,92,154,0.18), transparent 55%),
+                  radial-gradient(circle at 80% 90%, rgba(200,245,60,0.12), transparent 50%),
+                  #0f0f13;
+    }
+
+    @media print {
+      body { background: #ffffff !important; color: #111827 !important; }
+      #intro-splash, #login-screen, #student-portal, #sidebar, #topbar, #floating-timer-bar, .no-print { display: none !important; }
+      #admin-portal, #main-content { display: block !important; margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; }
+      #view-impressao { display: block !important; }
+      #print-sheet { background: #ffffff !important; color: #111827 !important; box-shadow: none !important; }
+      #print-sheet .print-dark-header { background: #0d1016 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #print-sheet th, #print-sheet td { border: 1px solid #cbd5e1 !important; color: #111827 !important; }
+      #print-sheet th { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .page-break-inside-avoid { break-inside: avoid; page-break-inside: avoid; }
+    }
+  
+    /* Vinheta de abertura oficial Leila Fit */
+    #intro-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: #0f0f13;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #intro-splash.hidden-splash {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #vinheta-stage {
+      position: relative;
+      width: min(360px, 88vw);
+      aspect-ratio: 9/14;
+      background: #0f0f13;
+      overflow: hidden;
+      container-type: inline-size;
+      font-family: 'Poppins', sans-serif;
+    }
+    #v-arm {
+      position: absolute;
+      left: 19%;
+      width: 62%;
+      top: 18%;
+      overflow: visible;
+      transform-origin: 15% 85%;
+    }
+    #v-ring {
+      position: absolute;
+      left: 19%;
+      width: 62%;
+      top: 18%;
+      aspect-ratio: 1;
+      border: 2px solid #c8f53c;
+      border-radius: 50%;
+      opacity: 0;
+    }
+    #v-name {
+      position: absolute;
+      top: 63%;
+      width: 100%;
+      margin: 0;
+      text-align: center;
+      font-size: 14cqw;
+      font-weight: 700;
+      color: #fff;
+      opacity: 0;
+      white-space: nowrap;
+    }
+    #v-name span { color: #ff5c9a; }
+    #v-line {
+      position: absolute;
+      top: 76%;
+      left: 50%;
+      height: 3px;
+      width: 0;
+      background: #c8f53c;
+      transform: translateX(-50%);
+      border-radius: 999px;
+    }
+
+  
+    /* Animação contínua do braço contraindo / pulsando */
+    .arm-flex-hero {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: 18% 82%;
+      animation: bicepFlex 2.1s ease-in-out infinite;
+    }
+    .arm-flex-hero svg path:nth-child(2) {
+      transform-origin: center;
+      animation: bicepPeak 2.1s ease-in-out infinite;
+    }
+    .arm-flex-mini {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: 18% 82%;
+      animation: bicepFlexMini 2.6s ease-in-out infinite;
+    }
+    .arm-flex-mini svg path:nth-child(2) {
+      transform-origin: center;
+      animation: bicepPeak 2.6s ease-in-out infinite;
+    }
+    @keyframes bicepFlex {
+      0%, 100% {
+        transform: rotate(0deg) scale(1);
+        filter: drop-shadow(0 0 12px rgba(200,245,60,0.32));
+      }
+      18% {
+        transform: rotate(-8deg) scale(1.1);
+        filter: drop-shadow(0 0 28px rgba(200,245,60,0.78));
+      }
+      32% {
+        transform: rotate(-3deg) scale(1.03);
+        filter: drop-shadow(0 0 16px rgba(200,245,60,0.45));
+      }
+      48% {
+        transform: rotate(-9deg) scale(1.12);
+        filter: drop-shadow(0 0 32px rgba(200,245,60,0.85));
+      }
+      72% {
+        transform: rotate(0deg) scale(1);
+        filter: drop-shadow(0 0 12px rgba(200,245,60,0.32));
+      }
+    }
+    @keyframes bicepFlexMini {
+      0%, 100% {
+        transform: rotate(0deg) scale(1);
+        filter: drop-shadow(0 0 6px rgba(200,245,60,0.28));
+      }
+      22% {
+        transform: rotate(-7deg) scale(1.09);
+        filter: drop-shadow(0 0 16px rgba(200,245,60,0.7));
+      }
+      45% {
+        transform: rotate(0deg) scale(1);
+        filter: drop-shadow(0 0 6px rgba(200,245,60,0.28));
+      }
+    }
+    @keyframes bicepPeak {
+      0%, 100% { transform: translateY(0); }
+      18% { transform: translateY(-1.5px); }
+      32% { transform: translateY(-0.5px); }
+      48% { transform: translateY(-1.7px); }
+      72% { transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .arm-flex-hero, .arm-flex-mini,
+      .arm-flex-hero svg path:nth-child(2), .arm-flex-mini svg path:nth-child(2) {
+        animation: none;
+      }
+    }
+
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian-950 text-slate-100">
+
+  
+  <!-- ======================================================================= -->
+  <!-- VINHETA DE ABERTURA OFICIAL LEILA FIT                                   -->
+  <!-- ======================================================================= -->
+  <div id="intro-splash">
+    <button onclick="dismissIntro()" class="no-print absolute top-5 right-5 z-10 px-4 py-2 rounded-full bg-obsidian-800/90 border border-obsidian-600 text-xs font-semibold text-slate-300 hover:text-white hover:border-gold-400 transition">
+      Pular intro →
+    </button>
+    <div id="vinheta-stage">
+      <div id="v-ring"></div>
+      <svg id="v-arm" viewBox="0 0 24 24" fill="none" stroke="#c8f53c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Braço flexionando o bíceps">
+        <path pathLength="1" d="M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.105 0-1.64-.444-2-1"/>
+        <path pathLength="1" d="M15 14a5 5 0 0 0-7.584 2"/>
+        <path pathLength="1" d="M9.964 6.825C8.019 7.977 9.5 13 8 15"/>
+      </svg>
+      <h2 id="v-name">Leila <span>Fit</span></h2>
+      <div id="v-line"></div>
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-3 mt-2 px-4">
+      <button onclick="playVinheta(true, false)" class="btn-gold px-5 py-2.5 text-xs flex items-center gap-2 shadow-lg shadow-gold-400/20">
+        <i data-lucide="volume-2" class="w-4 h-4"></i>
+        <span>Tocar com som</span>
+      </button>
+      <button onclick="dismissIntro()" class="btn-primary px-5 py-2.5 text-xs flex items-center gap-2">
+        <span>Entrar no App</span>
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[95] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ======================================================================= -->
+  <!-- TELA DE ENTRADA / ESCOLHA DE ACESSO                                     -->
+  <!-- ======================================================================= -->
+  <div id="login-screen" class="min-h-screen hero-glow flex flex-col items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-4xl space-y-8">
+      <!-- Brand Hero -->
+      <div class="flex flex-col items-center text-center">
+        <div class="arm-flex-hero w-24 h-24 sm:w-28 sm:h-28 mb-2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#c8f53c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Leila Fit"><path d="M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.105 0-1.64-.444-2-1"/><path d="M15 14a5 5 0 0 0-7.584 2"/><path d="M9.964 6.825C8.019 7.977 9.5 13 8 15"/></svg>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black tracking-wider text-white">
+          Leila <span class="text-rosefit-500">Fit</span>
+        </h1>
+        <p class="text-sm text-slate-400 mt-1.5 max-w-md">
+          Fichas conectadas em tempo real entre a <strong class="text-slate-200">Leila</strong> e quem treina com ela.
+        </p>
+      </div>
+
+      <!-- Two Access Portals -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Card Leila (Personal) -->
+        <div class="glass-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-5 border-gold-400/30 hover:border-gold-400/60 transition shadow-xl">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="badge-gold text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">Personal / Gestão</span>
+              <i data-lucide="shield-check" class="w-5 h-5 text-gold-400"></i>
+            </div>
+            <h2 class="text-xl font-extrabold text-white">Acesso da Leila</h2>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Monte e edite fichas A/B/C/D, defina o treino de cada dia da semana, cadastre alunos e acompanhe quem concluiu o treino e por quanto tempo treinou.
+            </p>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label for="login-pin" class="text-[11px] text-slate-400 block mb-1">PIN de acesso (padrão: <span class="text-gold-400 font-mono">1234</span>)</label>
+              <input id="login-pin" type="password" inputmode="numeric" maxlength="8" placeholder="Digite o PIN (1234)" class="input-dark font-mono tracking-widest" onkeydown="if(event.key==='Enter') enterAsLeila()" />
+            </div>
+            <button onclick="enterAsLeila()" class="btn-gold w-full py-3 text-sm flex items-center justify-center gap-2">
+              <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+              <span>Entrar como Leila</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card Aluno(a) -->
+        <div class="glass-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-5 border-rosefit-500/30 hover:border-rosefit-500/60 transition shadow-xl">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="badge-rose text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">Área de Treino</span>
+              <i data-lucide="dumbbell" class="w-5 h-5 text-rosefit-400"></i>
+            </div>
+            <h2 class="text-xl font-extrabold text-white">Acesso do(a) Aluno(a)</h2>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Veja seu cronograma da semana, abra os exercícios do dia, clique em <strong class="text-slate-200">Iniciar / Pausar</strong> para cronometrar seu treino e marque cada exercício concluído.
+            </p>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label for="login-student-select" class="text-[11px] text-slate-400 block mb-1">Selecione seu nome</label>
+              <select id="login-student-select" class="input-dark font-medium"></select>
+            </div>
+            <button onclick="enterAsStudent()" class="btn-primary w-full py-3 text-sm flex items-center justify-center gap-2">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span>Entrar no Meu Treino</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-center text-[11px] text-slate-500">
+        <button onclick="replayIntroWithSound()" class="text-xs text-gold-400 hover:underline font-semibold mb-2 inline-flex items-center gap-1.5">
+          <i data-lucide="play-circle" class="w-4 h-4"></i>
+          <span>Rever vinheta de abertura com som</span>
+        </button><br/>Sincronização instantânea no mesmo navegador (inclusive entre abas). Tudo o que a Leila altera aparece na hora no acesso do aluno.
+      </p>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- PORTAL 1: ACESSO DO(A) ALUNO(A)                                         -->
+  <!-- ======================================================================= -->
+  <div id="student-portal" class="hidden min-h-screen flex flex-col bg-obsidian-950">
+    <!-- Top Bar Aluno -->
+    <header class="sticky top-0 z-30 bg-obsidian-900/95 backdrop-blur-md border-b border-obsidian-800 px-4 py-3">
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="arm-flex-mini w-9 h-9 shrink-0"><svg viewBox="0 0 24 24" fill="none" stroke="#c8f53c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Leila Fit"><path d="M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.105 0-1.64-.444-2-1"/><path d="M15 14a5 5 0 0 0-7.584 2"/><path d="M9.964 6.825C8.019 7.977 9.5 13 8 15"/></svg></div>
+          <div class="min-w-0">
+            <div class="text-sm font-extrabold text-white truncate" id="stu-header-name">Aluno(a)</div>
+            <div class="text-[11px] text-gold-400 truncate flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+              <span>Conectado à ficha da Leila</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="goToLogin()" class="btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5">
+            <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-gold-400"></i>
+            <span class="hidden sm:inline">Trocar Acesso</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Student Sub-Nav -->
+    <div class="bg-obsidian-900/60 border-b border-obsidian-800 px-4">
+      <div class="max-w-3xl mx-auto flex items-center gap-1 py-2">
+        <button data-stutab="treino" onclick="switchStudentTab('treino')" class="stu-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold transition">Treino da Semana</button>
+        <button data-stutab="historico" onclick="switchStudentTab('historico')" class="stu-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold transition">Meu Histórico</button>
+        <button data-stutab="medidas" onclick="switchStudentTab('medidas')" class="stu-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold transition">Minhas Medidas</button>
+      </div>
+    </div>
+
+    <!-- Student Main Content -->
+    <main id="student-main" class="flex-1 max-w-3xl w-full mx-auto p-4 sm:p-5 pb-28 space-y-5"></main>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- PORTAL 2: ACESSO DA LEILA (PERSONAL)                                    -->
+  <!-- ======================================================================= -->
+  <div id="admin-portal" class="hidden min-h-screen flex">
+    <!-- Mobile Overlay -->
+    <div id="mobile-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden lg:hidden" onclick="toggleMobileMenu(false)"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 h-screen w-64 bg-obsidian-900 border-r border-obsidian-800 flex flex-col z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      <div class="px-5 py-4 border-b border-obsidian-800 flex items-center gap-3">
+        <div class="arm-flex-mini w-10 h-10 shrink-0"><svg viewBox="0 0 24 24" fill="none" stroke="#c8f53c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Leila Fit"><path d="M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.105 0-1.64-.444-2-1"/><path d="M15 14a5 5 0 0 0-7.584 2"/><path d="M9.964 6.825C8.019 7.977 9.5 13 8 15"/></svg></div>
+        <div class="min-w-0">
+          <div class="text-base font-black tracking-wide text-gold-400 leading-tight">LEILA FIT</div>
+          <div class="text-[11px] text-slate-400 truncate">Painel da Personal</div>
+        </div>
+        <button class="ml-auto lg:hidden text-slate-400 hover:text-white p-1" onclick="toggleMobileMenu(false)" aria-label="Fechar menu">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Active Student Selector -->
+      <div class="px-4 py-3 border-b border-obsidian-800 bg-obsidian-950/40">
+        <label for="sidebar-student-select" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1.5">Aluno(a) selecionado(a)</label>
+        <select id="sidebar-student-select" class="input-dark text-xs py-2 font-medium"></select>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto py-3 px-2 space-y-1">
+        <button data-view="dashboard" class="nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-r-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-obsidian-800/60 transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span>Visão Geral</span>
+        </button>
+        <button data-view="ficha" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-r-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-obsidian-800/60 transition">
+          <i data-lucide="dumbbell" class="w-4 h-4 shrink-0"></i>
+          <span>Ficha &amp; Semana</span>
+        </button>
+        <button data-view="alunos" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-r-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-obsidian-800/60 transition">
+          <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+          <span>Alunos</span>
+        </button>
+        <button data-view="avaliacao" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-r-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-obsidian-800/60 transition">
+          <i data-lucide="activity" class="w-4 h-4 shrink-0"></i>
+          <span>Avaliação &amp; Medidas</span>
+        </button>
+        <button data-view="biblioteca" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-r-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-obsidian-800/60 transition">
+          <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
+          <span>Biblioteca</span>
+        </button>
+        <button data-view="ferramentas" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-r-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-obsidian-800/60 transition">
+          <i data-lucide="timer" class="w-4 h-4 shrink-0"></i>
+          <span>Timer &amp; Calculadoras</span>
+        </button>
+        <button data-view="impressao" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-r-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-obsidian-800/60 transition">
+          <i data-lucide="printer" class="w-4 h-4 shrink-0"></i>
+          <span>Imprimir / Exportar</span>
+        </button>
+      </nav>
+
+      <div class="p-3 border-t border-obsidian-800 space-y-2">
+        <button onclick="previewActiveStudentPortal()" class="btn-gold w-full py-2 px-3 text-xs flex items-center justify-center gap-1.5">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span>Ver como Aluno(a)</span>
+        </button>
+        <button onclick="openNewStudentModal()" class="btn-primary w-full py-2 px-3 text-xs flex items-center justify-center gap-1.5">
+          <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+          <span>Novo(a) Aluno(a)</span>
+        </button>
+        <div class="flex items-center gap-1.5">
+          <button onclick="exportBackupJSON()" class="btn-secondary flex-1 py-1.5 px-2 text-[11px] flex items-center justify-center gap-1">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Backup</span>
+          </button>
+          <button onclick="document.getElementById('import-json-input').click()" class="btn-secondary flex-1 py-1.5 px-2 text-[11px] flex items-center justify-center gap-1">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>Restaurar</span>
+          </button>
+          <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)" />
+        </div>
+        <button onclick="openPinModal()" class="w-full text-[11px] text-slate-400 hover:text-gold-400 py-1 transition">Alterar PIN da Leila</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header id="topbar" class="sticky top-0 z-30 bg-obsidian-950/90 backdrop-blur-md border-b border-obsidian-800 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleMobileMenu(true)" class="lg:hidden p-2 rounded-lg bg-obsidian-800 text-slate-200 hover:text-white" aria-label="Abrir menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 id="page-title" class="text-base sm:text-lg font-bold text-white truncate">Visão Geral</h1>
+            <p id="page-subtitle" class="text-xs text-slate-400 truncate hidden sm:block">Resumo do aluno, treinos concluídos e evolução</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="copyWhatsAppSummary()" class="btn-secondary px-2.5 sm:px-3 py-1.5 text-xs flex items-center gap-1.5" title="Copiar ficha para WhatsApp">
+            <i data-lucide="share-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span class="hidden sm:inline">WhatsApp</span>
+          </button>
+          <button onclick="goToLogin()" class="btn-secondary px-2.5 sm:px-3 py-1.5 text-xs flex items-center gap-1.5">
+            <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-gold-400"></i>
+            <span class="hidden sm:inline">Trocar Acesso</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto pb-24">
+        <section id="view-dashboard" class="space-y-6"></section>
+        <section id="view-ficha" class="hidden space-y-6"></section>
+        <section id="view-alunos" class="hidden space-y-6"></section>
+        <section id="view-avaliacao" class="hidden space-y-6"></section>
+        <section id="view-biblioteca" class="hidden space-y-6"></section>
+        <section id="view-ferramentas" class="hidden space-y-6"></section>
+        <section id="view-impressao" class="hidden space-y-6"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Floating Rest Timer Bar -->
+  <div id="floating-timer-bar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-obsidian-850 border border-rosefit-500/60 shadow-2xl rounded-2xl px-4 py-2.5 flex items-center gap-4">
+    <div class="flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-rosefit-500 animate-pulse"></span>
+      <span id="float-timer-label" class="text-xs text-slate-300 font-medium">Descanso</span>
+    </div>
+    <span id="float-timer-display" class="text-xl font-extrabold font-mono text-gold-400">01:00</span>
+    <div class="flex items-center gap-1.5">
+      <button onclick="toggleRestTimerPause()" class="btn-secondary p-1.5" title="Pausar/Retomar">
+        <i data-lucide="pause" class="w-3.5 h-3.5"></i>
+      </button>
+      <button onclick="stopRestTimer()" class="btn-secondary p-1.5 text-rosefit-400" title="Parar">
+        <i data-lucide="square" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-box" class="bg-obsidian-900 border border-obsidian-700 rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-obsidian-800 flex items-center justify-between">
+        <h3 id="modal-title" class="text-base font-bold text-white">Modal</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-obsidian-800" aria-label="Fechar">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto flex-1 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-backdrop" class="hidden fixed inset-0 z-[85] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-obsidian-900 border border-obsidian-700 rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="p-2 rounded-xl bg-rosefit-500/15 text-rosefit-400 shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h4 id="confirm-title" class="text-sm font-bold text-white">Confirmar</h4>
+          <p id="confirm-message" class="text-xs text-slate-400 mt-1"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="resolveConfirm(false)" class="btn-secondary px-3 py-1.5 text-xs">Cancelar</button>
+        <button onclick="resolveConfirm(true)" class="btn-primary px-3 py-1.5 text-xs">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTES & BIBLIOTECA
+    // =========================================================================
+    const STORAGE_KEY = 'leila_fit_connected_v2';
+    const LOGO_PATH = '';
+
+    const WEEK_DAYS = [
+      { key: 'seg', label: 'Segunda', short: 'SEG' },
+      { key: 'ter', label: 'Terça', short: 'TER' },
+      { key: 'qua', label: 'Quarta', short: 'QUA' },
+      { key: 'qui', label: 'Quinta', short: 'QUI' },
+      { key: 'sex', label: 'Sexta', short: 'SEX' },
+      { key: 'sab', label: 'Sábado', short: 'SÁB' },
+      { key: 'dom', label: 'Domingo', short: 'DOM' },
+    ];
+
+    const MUSCLE_GROUPS = [
+      'Glúteos', 'Quadríceps', 'Posterior', 'Panturrilhas',
+      'Costas', 'Peito', 'Ombros', 'Bíceps', 'Tríceps', 'Abdômen', 'Cardio'
+    ];
+
+    const DEFAULT_LIBRARY = [
+      { id: 'ex-1', name: 'Agachamento Livre com Barra', group: 'Quadríceps', equipment: 'Barra / Rack', tip: 'Manter coluna neutra e joelhos alinhados aos pés.' },
+      { id: 'ex-2', name: 'Leg Press 45°', group: 'Quadríceps', equipment: 'Máquina', tip: 'Não travar os joelhos na extensão total.' },
+      { id: 'ex-3', name: 'Cadeira Extensora', group: 'Quadríceps', equipment: 'Máquina', tip: 'Segurar 1s no pico de contração.' },
+      { id: 'ex-4', name: 'Agachamento Búlgaro', group: 'Quadríceps', equipment: 'Halteres / Banco', tip: 'Tronco levemente inclinado para ativar glúteo e quadríceps.' },
+      { id: 'ex-5', name: 'Afundo no Smith', group: 'Quadríceps', equipment: 'Smith', tip: 'Passo firme, descer controlando até quase tocar o joelho.' },
+      { id: 'ex-6', name: 'Elevação Pélvica com Barra', group: 'Glúteos', equipment: 'Barra / Banco', tip: 'Contrair bem o glúteo no topo sem hiperextensão lombar.' },
+      { id: 'ex-7', name: 'Cadeira Abdutora', group: 'Glúteos', equipment: 'Máquina', tip: 'Tronco levemente à frente para maior ênfase em glúteo máximo.' },
+      { id: 'ex-8', name: 'Coice no Cabo (Glúteo Polia)', group: 'Glúteos', equipment: 'Polia / Tornozeleira', tip: 'Evitar balançar a lombar; movimento lento.' },
+      { id: 'ex-9', name: 'Agachamento Sumô com Halter', group: 'Glúteos', equipment: 'Halter / Step', tip: 'Pés abertos e pontas voltadas para fora.' },
+      { id: 'ex-10', name: 'Stiff com Barra ou Halteres', group: 'Posterior', equipment: 'Barra / Halteres', tip: 'Empurrar o quadril para trás mantendo barra próxima às pernas.' },
+      { id: 'ex-11', name: 'Mesa Flexora', group: 'Posterior', equipment: 'Máquina', tip: 'Manter quadril bem apoiado no banco.' },
+      { id: 'ex-12', name: 'Cadeira Flexora', group: 'Posterior', equipment: 'Máquina', tip: 'Retorno excêntrico em 3 segundos.' },
+      { id: 'ex-13', name: 'Levantamento Terra Romeno', group: 'Posterior', equipment: 'Barra', tip: 'Ativar core e dorsal durante todo o movimento.' },
+      { id: 'ex-14', name: 'Panturrilha em Pé na Máquina', group: 'Panturrilhas', equipment: 'Máquina', tip: 'Pausa de 1s embaixo alongando e 1s em cima.' },
+      { id: 'ex-15', name: 'Panturrilha Sentado (Sóleo)', group: 'Panturrilhas', equipment: 'Máquina', tip: 'Amplitude máxima sem dar impulsos.' },
+      { id: 'ex-16', name: 'Puxada Alta Aberta (Frente)', group: 'Costas', equipment: 'Polia Alta', tip: 'Puxar até a linha do peito deprimindo as escápulas.' },
+      { id: 'ex-17', name: 'Remada Curvada com Barra', group: 'Costas', equipment: 'Barra', tip: 'Coluna reta e cotovelos próximos ao corpo.' },
+      { id: 'ex-18', name: 'Remada Baixa no Cabo (Triângulo)', group: 'Costas', equipment: 'Polia Baixa', tip: 'Estender escápulas na volta e esmagar no final.' },
+      { id: 'ex-19', name: 'Remada Unilateral (Serrote)', group: 'Costas', equipment: 'Halter / Banco', tip: 'Levar o halter em direção ao quadril.' },
+      { id: 'ex-20', name: 'Pulldown na Polia (Corda/Barra)', group: 'Costas', equipment: 'Polia Alta', tip: 'Foco no grande dorsal com braços quase estendidos.' },
+      { id: 'ex-21', name: 'Supino Reto com Barra', group: 'Peito', equipment: 'Barra / Banco', tip: 'Escápulas retraídas e pés firmes no chão.' },
+      { id: 'ex-22', name: 'Supino Inclinado com Halteres', group: 'Peito', equipment: 'Halteres / Banco', tip: 'Banco a 30°, foco na porção clavicular.' },
+      { id: 'ex-23', name: 'Crucifixo na Máquina (Peck Deck)', group: 'Peito', equipment: 'Máquina', tip: 'Cotovelos levemente flexionados e abertura controlada.' },
+      { id: 'ex-24', name: 'Crossover na Polia Média', group: 'Peito', equipment: 'Polia', tip: 'Cruzar as mãos levemente à frente do peito.' },
+      { id: 'ex-25', name: 'Desenvolvimento com Halteres', group: 'Ombros', equipment: 'Halteres / Banco', tip: 'Não bater os halteres no topo; manter abdômen firme.' },
+      { id: 'ex-26', name: 'Elevação Lateral com Halteres', group: 'Ombros', equipment: 'Halteres', tip: 'Subir até a linha dos ombros com controle.' },
+      { id: 'ex-27', name: 'Elevação Lateral na Polia', group: 'Ombros', equipment: 'Polia', tip: 'Tensão constante em toda a amplitude.' },
+      { id: 'ex-28', name: 'Crucifixo Inverso (Posterior)', group: 'Ombros', equipment: 'Máquina / Halteres', tip: 'Foco no deltoide posterior sem encolher trapézio.' },
+      { id: 'ex-29', name: 'Rosca Direta com Barra W', group: 'Bíceps', equipment: 'Barra W', tip: 'Cotovelos fixos ao lado do tronco.' },
+      { id: 'ex-30', name: 'Rosca Alternada com Halteres', group: 'Bíceps', equipment: 'Halteres', tip: 'Supinar o punho na subida.' },
+      { id: 'ex-31', name: 'Rosca Martelo', group: 'Bíceps', equipment: 'Halteres', tip: 'Ênfase em braquial e antebraço.' },
+      { id: 'ex-32', name: 'Tríceps Corda na Polia', group: 'Tríceps', equipment: 'Polia Alta', tip: 'Abrir a corda no final da extensão.' },
+      { id: 'ex-33', name: 'Tríceps Testa com Barra W', group: 'Tríceps', equipment: 'Barra W / Banco', tip: 'Cotovelos apontando para o teto.' },
+      { id: 'ex-34', name: 'Tríceps Francês Unilateral', group: 'Tríceps', equipment: 'Halter', tip: 'Alongamento máximo da cabeça longa.' },
+      { id: 'ex-35', name: 'Prancha Isométrica', group: 'Abdômen', equipment: 'Colchonete', tip: 'Glúteos e abdômen contraídos; sem deixar quadril cair.' },
+      { id: 'ex-36', name: 'Abdominal Infra na Paralela', group: 'Abdômen', equipment: 'Paralela', tip: 'Elevar o quadril junto com os joelhos.' },
+      { id: 'ex-37', name: 'Abdominal Supra na Polia (Corda)', group: 'Abdômen', equipment: 'Polia Alta', tip: 'Enrolar a coluna sem puxar com os braços.' },
+      { id: 'ex-38', name: 'Esteira Inclinada (Caminhada)', group: 'Cardio', equipment: 'Esteira', tip: 'Inclinação 8–12%, velocidade 4.5–5.5 km/h.' },
+      { id: 'ex-39', name: 'Escada (StairMaster)', group: 'Cardio', equipment: 'Escada', tip: 'Postura ereta sem apoiar o peso no corrimão.' },
+      { id: 'ex-40', name: 'Bike Ergométrica HIIT', group: 'Cardio', equipment: 'Bike', tip: 'Alternar tiros fortes e recuperação ativa.' },
+    ];
+
+    function uid(prefix = 'id') {
+      return prefix + '-' + Math.random().toString(36).slice(2, 9) + '-' + Date.now().toString(36).slice(-4);
+    }
+
+    function getTodayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function getTodayWeekKey() {
+      const map = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
+      return map[new Date().getDay()];
+    }
+
+    function formatDateBR(iso) {
+      if (!iso) return '—';
+      const p = iso.split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+    }
+
+    function formatDuration(sec) {
+      const total = Math.max(0, Math.floor(sec || 0));
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      if (h > 0) return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+
+    function formatDurationFriendly(sec) {
+      const total = Math.max(0, Math.floor(sec || 0));
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      if (h > 0) return `${h}h ${m}min`;
+      if (m > 0) return `${m}min ${s}s`;
+      return `${s}s`;
+    }
+
+    function createInitialState() {
+      const today = getTodayISO();
+      return {
+        role: null, // null (login), 'admin' (Leila), 'student' (Aluno)
+        adminPin: '1234',
+        activeView: 'dashboard',
+        activeStudentId: 'stu-camila',
+        activeWorkoutKey: 'A',
+        studentTab: 'treino',
+        studentSelectedDay: getTodayWeekKey(),
+        muted: false,
+        library: JSON.parse(JSON.stringify(DEFAULT_LIBRARY)),
+        students: [
+          {
+            id: 'stu-camila',
+            name: 'Camila Mendes',
+            age: 28,
+            sex: 'F',
+            phone: '(69) 99912-3456',
+            goal: 'Hipertrofia Feminina',
+            level: 'Intermediário',
+            frequency: '4x / semana',
+            startDate: '2026-11-15',
+            renewDate: '2027-01-15',
+            restrictions: 'Evitar impacto excessivo no joelho direito em dias de fadiga.',
+            generalNotes: 'Aquecimento: 5 min mobilidade de quadril + 2 séries leves no primeiro exercício. Beber 2,5L de água por dia. Cardio pós-treino de 20 min nos dias B e D.',
+            weeklySchedule: {
+              seg: 'A', ter: 'B', qua: 'CARDIO', qui: 'C', sex: 'D', sab: 'CARDIO', dom: 'A'
+            },
+            activeSession: {
+              status: 'idle', // 'idle' | 'running' | 'paused'
+              workoutKey: null,
+              dayKey: null,
+              elapsedSeconds: 0,
+              startedAtMs: null
+            },
+            completedLog: [
+              { id: 'log-1', date: '2026-12-23', dayLabel: 'Quarta', workoutKey: 'C', workoutName: 'Treino C — Quadríceps & Glúteos', durationSeconds: 3120, completedCount: 6, totalCount: 6 },
+              { id: 'log-2', date: '2026-12-25', dayLabel: 'Sexta', workoutKey: 'D', workoutName: 'Treino D — Peito, Ombros & Tríceps', durationSeconds: 2640, completedCount: 6, totalCount: 6 }
+            ],
+            completedExercises: {},
+            assessments: [
+              { id: 'av-1', date: '2026-10-01', weight: 64.8, height: 165, bodyFat: 24.5, waist: 71, hip: 99, chest: 88, arm: 28.5, thigh: 57, calf: 35 },
+              { id: 'av-2', date: '2026-11-01', weight: 63.9, height: 165, bodyFat: 22.8, waist: 69.5, hip: 99.5, chest: 88.5, arm: 29, thigh: 58, calf: 35.5 },
+              { id: 'av-3', date: '2026-12-15', weight: 63.5, height: 165, bodyFat: 21.4, waist: 68, hip: 100.5, chest: 89, arm: 29.5, thigh: 59, calf: 36 }
+            ],
+            workouts: [
+              {
+                key: 'A',
+                name: 'Treino A — Glúteos & Posterior',
+                focus: 'Ênfase em cadeia posterior e estabilidade pélvica',
+                exercises: [
+                  { id: 'w-a1', name: 'Elevação Pélvica com Barra', group: 'Glúteos', sets: '4', reps: '10–12', load: '60 kg', rest: 90, note: 'Pausa de 2s no topo da última repetição' },
+                  { id: 'w-a2', name: 'Stiff com Halteres', group: 'Posterior', sets: '4', reps: '10', load: '18 kg/lado', rest: 75, note: 'Excêntrica controlada (3 segundos)' },
+                  { id: 'w-a3', name: 'Mesa Flexora', group: 'Posterior', sets: '3', reps: '12–15', load: '35 kg', rest: 60, note: 'Drop-set na última série' },
+                  { id: 'w-a4', name: 'Cadeira Abdutora', group: 'Glúteos', sets: '4', reps: '15', load: '45 kg', rest: 45, note: 'Tronco levemente inclinado à frente' },
+                  { id: 'w-a5', name: 'Coice no Cabo (Glúteo Polia)', group: 'Glúteos', sets: '3', reps: '12/perna', load: '10 kg', rest: 45, note: 'Sem girar o quadril' },
+                  { id: 'w-a6', name: 'Panturrilha Sentado (Sóleo)', group: 'Panturrilhas', sets: '4', reps: '15', load: '30 kg', rest: 45, note: 'Amplitude completa' }
+                ]
+              },
+              {
+                key: 'B',
+                name: 'Treino B — Costas, Bíceps & Abdômen',
+                focus: 'Postura, largura dorsal e estabilidade de core',
+                exercises: [
+                  { id: 'w-b1', name: 'Puxada Alta Aberta (Frente)', group: 'Costas', sets: '4', reps: '10–12', load: '35 kg', rest: 60, note: 'Segurar 1s embaixo' },
+                  { id: 'w-b2', name: 'Remada Baixa no Cabo (Triângulo)', group: 'Costas', sets: '3', reps: '12', load: '30 kg', rest: 60, note: 'Coluna ereta' },
+                  { id: 'w-b3', name: 'Remada Unilateral (Serrote)', group: 'Costas', sets: '3', reps: '10/lado', load: '12 kg', rest: 60, note: 'Amplitude total' },
+                  { id: 'w-b4', name: 'Pulldown na Polia (Corda/Barra)', group: 'Costas', sets: '3', reps: '12–15', load: '20 kg', rest: 45, note: 'Sentir alongamento do dorsal' },
+                  { id: 'w-b5', name: 'Rosca Alternada com Halteres', group: 'Bíceps', sets: '3', reps: '12', load: '7 kg', rest: 45, note: 'Sem balançar o ombro' },
+                  { id: 'w-b6', name: 'Prancha Isométrica', group: 'Abdômen', sets: '3', reps: '45s', load: 'Peso corporal', rest: 45, note: 'Abdômen bem contraído' }
+                ]
+              },
+              {
+                key: 'C',
+                name: 'Treino C — Quadríceps & Glúteos',
+                focus: 'Força e volume de anteriores de coxa',
+                exercises: [
+                  { id: 'w-c1', name: 'Agachamento Livre com Barra', group: 'Quadríceps', sets: '4', reps: '8–10', load: '40 kg', rest: 90, note: 'Descida controlada até paralelo' },
+                  { id: 'w-c2', name: 'Leg Press 45°', group: 'Quadríceps', sets: '4', reps: '12', load: '110 kg', rest: 75, note: 'Pés na largura dos ombros' },
+                  { id: 'w-c3', name: 'Agachamento Búlgaro', group: 'Quadríceps', sets: '3', reps: '10/perna', load: '8 kg/lado', rest: 60, note: 'Atenção ao alinhamento do joelho' },
+                  { id: 'w-c4', name: 'Cadeira Extensora', group: 'Quadríceps', sets: '3', reps: '15', load: '40 kg', rest: 45, note: 'Pico de contração 2s' },
+                  { id: 'w-c5', name: 'Agachamento Sumô com Halter', group: 'Glúteos', sets: '3', reps: '12', load: '24 kg', rest: 60, note: 'Calcanhares firmes no solo' },
+                  { id: 'w-c6', name: 'Panturrilha em Pé na Máquina', group: 'Panturrilhas', sets: '4', reps: '15', load: '50 kg', rest: 45, note: 'Ritmo cadenciado' }
+                ]
+              },
+              {
+                key: 'D',
+                name: 'Treino D — Peito, Ombros & Tríceps',
+                focus: 'Definição de superiores e ombros',
+                exercises: [
+                  { id: 'w-d1', name: 'Supino Inclinado com Halteres', group: 'Peito', sets: '3', reps: '12', load: '10 kg/lado', rest: 60, note: 'Banco 30°' },
+                  { id: 'w-d2', name: 'Crucifixo na Máquina (Peck Deck)', group: 'Peito', sets: '3', reps: '12–15', load: '25 kg', rest: 45, note: 'Controle na abertura' },
+                  { id: 'w-d3', name: 'Desenvolvimento com Halteres', group: 'Ombros', sets: '3', reps: '10–12', load: '8 kg/lado', rest: 60, note: 'Coluna apoiada' },
+                  { id: 'w-d4', name: 'Elevação Lateral com Halteres', group: 'Ombros', sets: '4', reps: '12–15', load: '5 kg/lado', rest: 45, note: 'Sem impulso de trapézio' },
+                  { id: 'w-d5', name: 'Tríceps Corda na Polia', group: 'Tríceps', sets: '3', reps: '12–15', load: '20 kg', rest: 45, note: 'Abrir a corda no final' },
+                  { id: 'w-d6', name: 'Abdominal Supra na Polia (Corda)', group: 'Abdômen', sets: '3', reps: '15', load: '25 kg', rest: 45, note: 'Enrolar bem a lombar' }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'stu-lucas',
+            name: 'Lucas Ferreira',
+            age: 32,
+            sex: 'M',
+            phone: '(69) 99844-1122',
+            goal: 'Recomposição Corporal',
+            level: 'Iniciante',
+            frequency: '3x / semana',
+            startDate: '2026-12-01',
+            renewDate: '2027-02-01',
+            restrictions: 'Nenhuma restrição relatada.',
+            generalNotes: 'Foco em aprender a técnica correta antes de progredir carga. Cardio de 25 min na esteira inclinada após todos os treinos.',
+            weeklySchedule: {
+              seg: 'A', ter: 'CARDIO', qua: 'B', qui: 'DESCANSO', sex: 'C', sab: 'CARDIO', dom: 'DESCANSO'
+            },
+            activeSession: { status: 'idle', workoutKey: null, dayKey: null, elapsedSeconds: 0, startedAtMs: null },
+            completedLog: [],
+            completedExercises: {},
+            assessments: [
+              { id: 'av-l1', date: '2026-11-28', weight: 86.4, height: 178, bodyFat: 21.0, waist: 91, hip: 101, chest: 102, arm: 34, thigh: 58, calf: 38 }
+            ],
+            workouts: [
+              {
+                key: 'A', name: 'Treino A — Peito, Ombro & Tríceps', focus: 'Empurrar + Core',
+                exercises: [
+                  { id: 'wl-a1', name: 'Supino Reto com Barra', group: 'Peito', sets: '3', reps: '10–12', load: '30 kg', rest: 75, note: 'Pegada firme' },
+                  { id: 'wl-a2', name: 'Supino Inclinado com Halteres', group: 'Peito', sets: '3', reps: '12', load: '12 kg/lado', rest: 60, note: 'Controle na descida' },
+                  { id: 'wl-a3', name: 'Desenvolvimento com Halteres', group: 'Ombros', sets: '3', reps: '10', load: '10 kg/lado', rest: 60, note: 'Abdômen firme' },
+                  { id: 'wl-a4', name: 'Elevação Lateral com Halteres', group: 'Ombros', sets: '3', reps: '12–15', load: '6 kg/lado', rest: 45, note: 'Sem balançar' },
+                  { id: 'wl-a5', name: 'Tríceps Corda na Polia', group: 'Tríceps', sets: '3', reps: '12', load: '25 kg', rest: 45, note: 'Cotovelos fixos' },
+                  { id: 'wl-a6', name: 'Prancha Isométrica', group: 'Abdômen', sets: '3', reps: '40s', load: 'Corpo', rest: 45, note: 'Respiração constante' }
+                ]
+              },
+              {
+                key: 'B', name: 'Treino B — Costas & Bíceps', focus: 'Puxar + Postura',
+                exercises: [
+                  { id: 'wl-b1', name: 'Puxada Alta Aberta (Frente)', group: 'Costas', sets: '3', reps: '12', load: '40 kg', rest: 60, note: 'Peito aberto' },
+                  { id: 'wl-b2', name: 'Remada Baixa no Cabo (Triângulo)', group: 'Costas', sets: '3', reps: '12', load: '35 kg', rest: 60, note: 'Escápulas juntas' },
+                  { id: 'wl-b3', name: 'Remada Unilateral (Serrote)', group: 'Costas', sets: '3', reps: '10/lado', load: '14 kg', rest: 60, note: 'Apoio firme' },
+                  { id: 'wl-b4', name: 'Rosca Direta com Barra W', group: 'Bíceps', sets: '3', reps: '12', load: '16 kg', rest: 45, note: 'Sem impulso' },
+                  { id: 'wl-b5', name: 'Rosca Martelo', group: 'Bíceps', sets: '3', reps: '12', load: '8 kg/lado', rest: 45, note: 'Controle total' }
+                ]
+              },
+              {
+                key: 'C', name: 'Treino C — Pernas Completo', focus: 'Base de força e gasto calórico',
+                exercises: [
+                  { id: 'wl-c1', name: 'Leg Press 45°', group: 'Quadríceps', sets: '4', reps: '12', load: '120 kg', rest: 75, note: 'Não estender totalmente' },
+                  { id: 'wl-c2', name: 'Cadeira Extensora', group: 'Quadríceps', sets: '3', reps: '12–15', load: '45 kg', rest: 60, note: 'Pausa 1s em cima' },
+                  { id: 'wl-c3', name: 'Mesa Flexora', group: 'Posterior', sets: '3', reps: '12', load: '35 kg', rest: 60, note: 'Quadril no banco' },
+                  { id: 'wl-c4', name: 'Stiff com Barra ou Halteres', group: 'Posterior', sets: '3', reps: '10', load: '14 kg/lado', rest: 75, note: 'Coluna neutra' },
+                  { id: 'wl-c5', name: 'Panturrilha em Pé na Máquina', group: 'Panturrilhas', sets: '4', reps: '15', load: '40 kg', rest: 45, note: 'Amplitude completa' }
+                ]
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    function buildTemplateWorkouts(templateType) {
+      if (templateType === 'ABC') {
+        return {
+          schedule: { seg: 'A', ter: 'B', qua: 'C', qui: 'A', sex: 'B', sab: 'C', dom: 'DESCANSO' },
+          workouts: [
+            {
+              key: 'A', name: 'Treino A — Peito, Ombro & Tríceps', focus: 'Empurrar',
+              exercises: [
+                { id: uid('ex'), name: 'Supino Reto com Barra', group: 'Peito', sets: '4', reps: '8–12', load: '', rest: 75, note: '' },
+                { id: uid('ex'), name: 'Supino Inclinado com Halteres', group: 'Peito', sets: '3', reps: '10–12', load: '', rest: 60, note: '' },
+                { id: uid('ex'), name: 'Desenvolvimento com Halteres', group: 'Ombros', sets: '3', reps: '10–12', load: '', rest: 60, note: '' },
+                { id: uid('ex'), name: 'Elevação Lateral com Halteres', group: 'Ombros', sets: '4', reps: '12–15', load: '', rest: 45, note: '' },
+                { id: uid('ex'), name: 'Tríceps Corda na Polia', group: 'Tríceps', sets: '3', reps: '12–15', load: '', rest: 45, note: '' },
+              ]
+            },
+            {
+              key: 'B', name: 'Treino B — Costas & Bíceps', focus: 'Puxar',
+              exercises: [
+                { id: uid('ex'), name: 'Puxada Alta Aberta (Frente)', group: 'Costas', sets: '4', reps: '10–12', load: '', rest: 60, note: '' },
+                { id: uid('ex'), name: 'Remada Baixa no Cabo (Triângulo)', group: 'Costas', sets: '3', reps: '12', load: '', rest: 60, note: '' },
+                { id: uid('ex'), name: 'Remada Unilateral (Serrote)', group: 'Costas', sets: '3', reps: '10/lado', load: '', rest: 60, note: '' },
+                { id: uid('ex'), name: 'Rosca Direta com Barra W', group: 'Bíceps', sets: '3', reps: '12', load: '', rest: 45, note: '' },
+                { id: uid('ex'), name: 'Rosca Martelo', group: 'Bíceps', sets: '3', reps: '12', load: '', rest: 45, note: '' },
+              ]
+            },
+            {
+              key: 'C', name: 'Treino C — Pernas & Abdômen', focus: 'Inferiores completo',
+              exercises: [
+                { id: uid('ex'), name: 'Agachamento Livre com Barra', group: 'Quadríceps', sets: '4', reps: '8–10', load: '', rest: 90, note: '' },
+                { id: uid('ex'), name: 'Leg Press 45°', group: 'Quadríceps', sets: '3', reps: '12', load: '', rest: 75, note: '' },
+                { id: uid('ex'), name: 'Mesa Flexora', group: 'Posterior', sets: '3', reps: '12', load: '', rest: 60, note: '' },
+                { id: uid('ex'), name: 'Elevação Pélvica com Barra', group: 'Glúteos', sets: '3', reps: '12', load: '', rest: 60, note: '' },
+                { id: uid('ex'), name: 'Panturrilha em Pé na Máquina', group: 'Panturrilhas', sets: '4', reps: '15', load: '', rest: 45, note: '' },
+                { id: uid('ex'), name: 'Prancha Isométrica', group: 'Abdômen', sets: '3', reps: '45s', load: 'Corpo', rest: 45, note: '' },
+              ]
+            }
+          ]
+        };
+      }
+      if (templateType === 'ABCD_FEM') {
+        return {
+          schedule: { seg: 'A', ter: 'B', qua: 'CARDIO', qui: 'C', sex: 'D', sab: 'CARDIO', dom: 'DESCANSO' },
+          workouts: [
+            {
+              key: 'A', name: 'Treino A — Glúteos & Posterior', focus: 'Cadeia posterior',
+              exercises: [
+                { id: uid('ex'), name: 'Elevação Pélvica com Barra', group: 'Glúteos', sets: '4', reps: '10–12', load: '', rest: 90, note: '' },
+                { id: uid('ex'), name: 'Stiff com Barra ou Halteres', group: 'Posterior', sets: '4', reps: '10', load: '', rest: 75, note: '' },
+                { id: uid('ex'), name: 'Mesa Flexora', group: 'Posterior', sets: '3', reps: '12', load: '', rest: 60, note: '' },
+                { id: uid('ex'), name: 'Cadeira Abdutora', group: 'Glúteos', sets: '4', reps: '15', load: '', rest: 45, note: '' },
+              ]
+            },
+            {
+              key: 'B', name: 'Treino B — Costas, Bíceps & Abdômen', focus: 'Superiores puxar',
+              exercises: [
+                { id: uid('ex'), name: 'Puxada Alta Aberta (Frente)', group: 'Costas', sets: '4', reps: '12', load: '', rest: 60, note: '' },
+                { id: uid('ex'), name: 'Remada Baixa no Cabo (Triângulo)', group: 'Costas', sets: '3', reps: '12', load: '', rest: 60, note: '' },
+                { id: uid('ex'), name: 'Rosca Alternada com Halteres', group: 'Bíceps', sets: '3', reps: '12', load: '', rest: 45, note: '' },
+                { id: uid('ex'), name: 'Prancha Isométrica', group: 'Abdômen', sets: '3', reps: '45s', load: 'Corpo', rest: 45, note: '' },
+              ]
+            },
+            {
+              key: 'C', name: 'Treino C — Quadríceps & Glúteos', focus: 'Anterior de coxa',
+              exercises: [
+                { id: uid('ex'), name: 'Agachamento Livre com Barra', group: 'Quadríceps', sets: '4', reps: '10', load: '', rest: 90, note: '' },
+                { id: uid('ex'), name: 'Leg Press 45°', group: 'Quadríceps', sets: '4', reps: '12', load: '', rest: 75, note: '' },
+                { id: uid('ex'), name: 'Cadeira Extensora', group: 'Quadríceps', sets: '3', reps: '15', load: '', rest: 45, note: '' },
+                { id: uid('ex'), name: 'Panturrilha Sentado (Sóleo)', group: 'Panturrilhas', sets: '4', reps: '15', load: '', rest: 45, note: '' },
+              ]
+            },
+            {
+              key: 'D', name: 'Treino D — Peito, Ombros & Tríceps', focus: 'Superiores empurrar',
+              exercises: [
+                { id: uid('ex'), name: 'Supino Inclinado com Halteres', group: 'Peito', sets: '3', reps: '12', load: '', rest: 60, note: '' },
+                { id: uid('ex'), name: 'Desenvolvimento com Halteres', group: 'Ombros', sets: '3', reps: '12', load: '', rest: 60, note: '' },
+                { id: uid('ex'), name: 'Elevação Lateral com Halteres', group: 'Ombros', sets: '4', reps: '15', load: '', rest: 45, note: '' },
+                { id: uid('ex'), name: 'Tríceps Corda na Polia', group: 'Tríceps', sets: '3', reps: '12–15', load: '', rest: 45, note: '' },
+              ]
+            }
+          ]
+        };
+      }
+      if (templateType === 'FULLBODY') {
+        return {
+          schedule: { seg: 'A', ter: 'CARDIO', qua: 'B', qui: 'CARDIO', sex: 'A', sab: 'DESCANSO', dom: 'DESCANSO' },
+          workouts: [
+            {
+              key: 'A', name: 'Treino A — Full Body', focus: 'Corpo inteiro equilibrado',
+              exercises: [
+                { id: uid('ex'), name: 'Leg Press 45°', group: 'Quadríceps', sets: '3', reps: '12', load: '', rest: 60, note: '' },
+                { id: uid('ex'), name: 'Supino Reto com Barra', group: 'Peito', sets: '3', reps: '12', load: '', rest: 60, note: '' },
+                { id: uid('ex'), name: 'Puxada Alta Aberta (Frente)', group: 'Costas', sets: '3', reps: '12', load: '', rest: 60, note: '' },
+                { id: uid('ex'), name: 'Desenvolvimento com Halteres', group: 'Ombros', sets: '3', reps: '12', load: '', rest: 60, note: '' },
+                { id: uid('ex'), name: 'Prancha Isométrica', group: 'Abdômen', sets: '3', reps: '30–45s', load: 'Corpo', rest: 45, note: '' },
+              ]
+            },
+            {
+              key: 'B', name: 'Treino B — Full Body', focus: 'Corpo inteiro (variação)',
+              exercises: [
+                { id: uid('ex'), name: 'Elevação Pélvica com Barra', group: 'Glúteos', sets: '3', reps: '12', load: '', rest: 60, note: '' },
+                { id: uid('ex'), name: 'Mesa Flexora', group: 'Posterior', sets: '3', reps: '12', load: '', rest: 60, note: '' },
+                { id: uid('ex'), name: 'Remada Baixa no Cabo (Triângulo)', group: 'Costas', sets: '3', reps: '12', load: '', rest: 60, note: '' },
+                { id: uid('ex'), name: 'Crucifixo na Máquina (Peck Deck)', group: 'Peito', sets: '3', reps: '12', load: '', rest: 45, note: '' },
+                { id: uid('ex'), name: 'Tríceps Corda na Polia', group: 'Tríceps', sets: '3', reps: '12', load: '', rest: 45, note: '' },
+              ]
+            }
+          ]
+        };
+      }
+      return {
+        schedule: { seg: 'A', ter: 'DESCANSO', qua: 'DESCANSO', qui: 'DESCANSO', sex: 'DESCANSO', sab: 'DESCANSO', dom: 'DESCANSO' },
+        workouts: [{ key: 'A', name: 'Treino A', focus: 'Personalizado', exercises: [] }]
+      };
+    }
+
+    // =========================================================================
+    // STATE & SYNC
+    // =========================================================================
+    let state = loadState();
+    let charts = { muscle: null, weight: null, evalWeight: null };
+    let libraryFilterGroup = 'Todos';
+    let librarySearchQuery = '';
+    let confirmCallback = null;
+
+    // Timers
+    let restTimerInterval = null;
+    let restSecondsLeft = 0;
+    let restTotalSeconds = 60;
+    let restPaused = false;
+    let restLabel = 'Descanso';
+
+    // Student live workout stopwatch ticker
+    let sessionTickInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.students) && parsed.students.length > 0) return parsed;
+        }
+      } catch (e) { /* ignore */ }
+      return createInitialState();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+    }
+
+    // Sync across open browser tabs in real time!
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          const fresh = JSON.parse(e.newValue);
+          const currentRole = state.role;
+          const currentStudentId = state.activeStudentId;
+          state = fresh;
+          state.role = currentRole;
+          if (currentRole === 'student') state.activeStudentId = currentStudentId;
+          renderApp();
+          showToast('Ficha sincronizada automaticamente!', 'info');
+        } catch (err) { /* ignore */ }
+      }
+    });
+
+    function getActiveStudent() {
+      let s = state.students.find(x => x.id === state.activeStudentId);
+      if (!s && state.students.length > 0) {
+        s = state.students[0];
+        state.activeStudentId = s.id;
+      }
+      return s;
+    }
+
+    function getActiveWorkout(student) {
+      if (!student || !student.workouts.length) return null;
+      let w = student.workouts.find(x => x.key === state.activeWorkoutKey);
+      if (!w) {
+        w = student.workouts[0];
+        state.activeWorkoutKey = w.key;
+      }
+      return w;
+    }
+
+    function calcIMC(weight, heightCm) {
+      const w = parseFloat(weight);
+      const h = parseFloat(heightCm) / 100;
+      if (!w || !h || h <= 0) return null;
+      return w / (h * h);
+    }
+
+    function imcLabel(imc) {
+      if (!imc) return { label: '—', color: 'text-slate-400' };
+      if (imc < 18.5) return { label: 'Abaixo do peso', color: 'text-sky-400' };
+      if (imc < 25) return { label: 'Peso normal', color: 'text-emerald-400' };
+      if (imc < 30) return { label: 'Sobrepeso', color: 'text-amber-400' };
+      return { label: 'Obesidade', color: 'text-rosefit-400' };
+    }
+
+    function esc(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    // =========================================================================
+    // UI HELPERS
+    // =========================================================================
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const border = type === 'error' ? 'border-rosefit-500/60' : type === 'info' ? 'border-gold-400/60' : 'border-emerald-500/60';
+      const dot = type === 'error' ? 'text-rosefit-400' : type === 'info' ? 'text-gold-400' : 'text-emerald-400';
+      el.className = `pointer-events-auto bg-obsidian-850 border ${border} text-slate-100 px-4 py-2.5 rounded-xl shadow-xl text-xs font-medium flex items-center gap-2 transition-all duration-200`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${dot} bg-current"></span><span>${esc(msg)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2800);
+    }
+
+    function openModal(title, htmlContent, maxWidthClass = 'max-w-xl') {
+      document.getElementById('modal-box').className = `bg-obsidian-900 border border-obsidian-700 rounded-2xl shadow-2xl w-full ${maxWidthClass} max-h-[90vh] flex flex-col overflow-hidden`;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+
+    function openConfirm(title, message, onYes) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onYes;
+      document.getElementById('confirm-backdrop').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function resolveConfirm(yes) {
+      document.getElementById('confirm-backdrop').classList.add('hidden');
+      if (yes && typeof confirmCallback === 'function') confirmCallback();
+      confirmCallback = null;
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(successMsg); } catch (e) { showToast('Erro ao copiar.', 'error'); }
+      ta.remove();
+    }
+
+    function toggleMobileMenu(show) {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('mobile-overlay');
+      if (show) { sb.classList.remove('-translate-x-full'); ov.classList.remove('hidden'); }
+      else { sb.classList.add('-translate-x-full'); ov.classList.add('hidden'); }
+    }
+
+    // =========================================================================
+    // LOGIN / ROLE ROUTING
+    // =========================================================================
+    function renderApp() {
+      const loginEl = document.getElementById('login-screen');
+      const stuEl = document.getElementById('student-portal');
+      const admEl = document.getElementById('admin-portal');
+
+      loginEl.classList.add('hidden');
+      stuEl.classList.add('hidden');
+      admEl.classList.add('hidden');
+
+      if (!state.role) {
+        loginEl.classList.remove('hidden');
+        const sel = document.getElementById('login-student-select');
+        sel.innerHTML = state.students.map(s => `<option value="${esc(s.id)}" ${s.id === state.activeStudentId ? 'selected' : ''}>${esc(s.name)} — ${esc(s.goal)}</option>`).join('');
+        stopSessionTicker();
+      } else if (state.role === 'student') {
+        stuEl.classList.remove('hidden');
+        renderStudentPortal();
+        ensureSessionTicker();
+      } else {
+        admEl.classList.remove('hidden');
+        renderCurrentAdminView();
+        stopSessionTicker();
+      }
+      lucide.createIcons();
+    }
+
+    function goToLogin() {
+      // Save elapsed if student session running before switching view
+      const s = getActiveStudent();
+      if (s && s.activeSession && s.activeSession.status === 'running' && s.activeSession.startedAtMs) {
+        s.activeSession.elapsedSeconds += Math.floor((Date.now() - s.activeSession.startedAtMs) / 1000);
+        s.activeSession.startedAtMs = Date.now();
+        saveState();
+      }
+      state.role = null;
+      saveState();
+      renderApp();
+    }
+
+    function enterAsLeila() {
+      const pinInput = (document.getElementById('login-pin')?.value || '').trim();
+      const expected = state.adminPin || '1234';
+      if (pinInput && pinInput !== expected) {
+        showToast('PIN incorreto. Padrão: 1234', 'error');
+        return;
+      }
+      state.role = 'admin';
+      saveState();
+      renderApp();
+      showToast('Bem-vinda, Leila!');
+    }
+
+    function enterAsStudent() {
+      const sel = document.getElementById('login-student-select');
+      if (sel && sel.value) state.activeStudentId = sel.value;
+      state.role = 'student';
+      state.studentTab = 'treino';
+      state.studentSelectedDay = getTodayWeekKey();
+      saveState();
+      renderApp();
+      const s = getActiveStudent();
+      if (s) showToast(`Bons treinos, ${s.name}!`);
+    }
+
+    function previewActiveStudentPortal() {
+      state.role = 'student';
+      state.studentTab = 'treino';
+      state.studentSelectedDay = getTodayWeekKey();
+      saveState();
+      renderApp();
+    }
+
+    function openPinModal() {
+      openModal('Alterar PIN de Acesso da Leila', `
+        <form onsubmit="saveNewPin(event)" class="space-y-4">
+          <p class="text-xs text-slate-400">Defina um PIN para proteger o painel de edição da Leila.</p>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Novo PIN</label>
+            <input id="new-pin-input" type="text" maxlength="8" required value="${esc(state.adminPin || '1234')}" class="input-dark font-mono tracking-widest" />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="btn-secondary px-4 py-2 text-xs">Cancelar</button>
+            <button type="submit" class="btn-gold px-4 py-2 text-xs">Salvar PIN</button>
+          </div>
+        </form>
+      `, 'max-w-sm');
+    }
+
+    function saveNewPin(e) {
+      e.preventDefault();
+      const p = document.getElementById('new-pin-input').value.trim();
+      if (!p) return;
+      state.adminPin = p;
+      saveState();
+      closeModal();
+      showToast('PIN atualizado!');
+    }
+
+    // =========================================================================
+    // PORTAL 1: ALUNO(A) — SEMANA, EXERCÍCIOS, CHECK-OFF & CRONÔMETRO
+    // =========================================================================
+    function getLiveElapsedSeconds(s) {
+      if (!s || !s.activeSession) return 0;
+      let sec = s.activeSession.elapsedSeconds || 0;
+      if (s.activeSession.status === 'running' && s.activeSession.startedAtMs) {
+        sec += Math.floor((Date.now() - s.activeSession.startedAtMs) / 1000);
+      }
+      return Math.max(0, sec);
+    }
+
+    function ensureSessionTicker() {
+      stopSessionTicker();
+      const s = getActiveStudent();
+      if (s && s.activeSession && s.activeSession.status === 'running') {
+        sessionTickInterval = setInterval(() => {
+          const el = document.getElementById('stu-live-stopwatch');
+          if (el) el.textContent = formatDuration(getLiveElapsedSeconds(getActiveStudent()));
+        }, 1000);
+      }
+    }
+
+    function stopSessionTicker() {
+      if (sessionTickInterval) { clearInterval(sessionTickInterval); sessionTickInterval = null; }
+    }
+
+    function switchStudentTab(tab) {
+      state.studentTab = tab;
+      saveState();
+      renderStudentPortal();
+      lucide.createIcons();
+    }
+
+    function selectStudentDay(dayKey) {
+      state.studentSelectedDay = dayKey;
+      saveState();
+      renderStudentPortal();
+      lucide.createIcons();
+    }
+
+    function renderStudentPortal() {
+      const s = getActiveStudent();
+      if (!s) return;
+      document.getElementById('stu-header-name').textContent = s.name;
+
+      document.querySelectorAll('.stu-tab').forEach(btn => {
+        const active = btn.dataset.stutab === state.studentTab;
+        btn.className = `stu-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold transition ${
+          active ? 'bg-rosefit-500 text-white shadow-md shadow-rosefit-500/20' : 'text-slate-400 hover:text-white hover:bg-obsidian-800'
+        }`;
+      });
+
+      const main = document.getElementById('student-main');
+      if (state.studentTab === 'historico') {
+        renderStudentHistory(s, main);
+      } else if (state.studentTab === 'medidas') {
+        renderStudentMedidas(s, main);
+      } else {
+        renderStudentWorkoutDay(s, main);
+      }
+    }
+
+    function renderStudentWorkoutDay(s, container) {
+      const todayWeekKey = getTodayWeekKey();
+      const selectedDay = state.studentSelectedDay || todayWeekKey;
+      const dayObj = WEEK_DAYS.find(d => d.key === selectedDay) || WEEK_DAYS[0];
+      const slot = s.weeklySchedule[selectedDay] || 'DESCANSO';
+      const wo = s.workouts.find(w => w.key === slot);
+
+      const sess = s.activeSession || { status: 'idle', elapsedSeconds: 0 };
+      const isRunning = sess.status === 'running';
+      const isPaused = sess.status === 'paused';
+      const liveSec = getLiveElapsedSeconds(s);
+
+      const todayISO = getTodayISO();
+      const completedMap = s.completedExercises || {};
+      const totalEx = wo ? wo.exercises.length : 0;
+      const doneEx = wo ? wo.exercises.filter(e => completedMap[`${todayISO}_${wo.key}_${e.id}`]).length : 0;
+      const pct = totalEx > 0 ? Math.round((doneEx / totalEx) * 100) : 0;
+
+      container.innerHTML = `
+        <!-- Days of the Week Strip -->
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Minha Semana</h2>
+            <span class="text-[11px] text-gold-400 font-semibold">Hoje: ${WEEK_DAYS.find(d => d.key === todayWeekKey)?.label}</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5 sm:gap-2">
+            ${WEEK_DAYS.map(d => {
+              const dSlot = s.weeklySchedule[d.key] || 'DESCANSO';
+              const isSel = d.key === selectedDay;
+              const isToday = d.key === todayWeekKey;
+              return `
+                <button onclick="selectStudentDay('${d.key}')"
+                  class="flex flex-col items-center justify-center py-2.5 px-1 rounded-xl border transition text-center ${
+                    isSel
+                      ? 'bg-rosefit-500 text-white border-rosefit-500 shadow-lg shadow-rosefit-500/25'
+                      : isToday
+                      ? 'bg-obsidian-800 border-gold-400/70 text-gold-300'
+                      : 'bg-obsidian-950/60 border-obsidian-800 text-slate-400 hover:border-obsidian-600'
+                  }">
+                  <span class="text-[10px] font-bold">${d.short}</span>
+                  <span class="text-[11px] font-extrabold mt-0.5 truncate max-w-full">${dSlot === 'DESCANSO' ? 'OFF' : dSlot === 'CARDIO' ? 'CAR' : esc(dSlot)}</span>
+                  ${isToday && !isSel ? '<span class="w-1 h-1 rounded-full bg-gold-400 mt-1"></span>' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- LIVE WORKOUT STOPWATCH CARD -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6 border ${isRunning ? 'border-emerald-500/60 shadow-lg shadow-emerald-500/10' : isPaused ? 'border-gold-400/60' : 'border-obsidian-700'}">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
+                  isRunning ? 'bg-emerald-500/20 text-emerald-300' : isPaused ? 'bg-gold-400/20 text-gold-300' : 'bg-obsidian-800 text-slate-400'
+                }">
+                  ${isRunning ? '● Treino em andamento' : isPaused ? '❚❚ Pausado' : 'Pronto para iniciar'}
+                </span>
+                <span class="text-xs text-slate-400">${dayObj.label}</span>
+              </div>
+              <div id="stu-live-stopwatch" class="text-4xl sm:text-5xl font-black font-mono tracking-tight ${isRunning ? 'text-emerald-400' : isPaused ? 'text-gold-400' : 'text-white'}">
+                ${formatDuration(liveSec)}
+              </div>
+              <div class="text-xs text-slate-400 mt-1">
+                ${wo ? esc(wo.name) : slot === 'CARDIO' ? 'Dia de Cardio / Mobilidade' : 'Dia de Descanso'}
+              </div>
+            </div>
+
+            ${wo ? `
+              <div class="flex flex-wrap sm:flex-col gap-2 min-w-[165px]">
+                ${sess.status === 'idle' ? `
+                  <button onclick="startStudentWorkout('${esc(wo.key)}', '${selectedDay}')" class="btn-primary flex-1 py-3 px-4 text-sm flex items-center justify-center gap-2 shadow-lg shadow-rosefit-500/25">
+                    <i data-lucide="play" class="w-4 h-4"></i>
+                    <span>Iniciar Treino</span>
+                  </button>
+                ` : `
+                  <button onclick="togglePauseStudentWorkout()" class="btn-gold flex-1 py-2.5 px-4 text-xs flex items-center justify-center gap-2">
+                    <i data-lucide="${isRunning ? 'pause' : 'play'}" class="w-4 h-4"></i>
+                    <span>${isRunning ? 'Pausar Treino' : 'Retomar Treino'}</span>
+                  </button>
+                  <button onclick="finishStudentWorkout('${esc(wo.key)}', '${dayObj.label}')" class="btn-secondary flex-1 py-2.5 px-4 text-xs flex items-center justify-center gap-2 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/15">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>Finalizar e Salvar</span>
+                  </button>
+                `}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- EXERCISES LIST FOR SELECTED DAY -->
+        ${wo ? `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <div>
+                <h3 class="text-sm font-bold text-white">Exercícios de ${dayObj.label}</h3>
+                <p class="text-[11px] text-slate-400">Toque na caixinha para marcar como concluído</p>
+              </div>
+              <div class="text-right">
+                <div class="text-xs font-extrabold text-gold-400">${doneEx}/${totalEx} (${pct}%)</div>
+                <div class="w-24 h-1.5 rounded-full bg-obsidian-800 overflow-hidden mt-1">
+                  <div class="h-full bg-gradient-to-r from-rosefit-500 to-gold-400 transition-all duration-300" style="width:${pct}%"></div>
+                </div>
+              </div>
+            </div>
+
+            ${wo.exercises.length === 0 ? `
+              <div class="glass-card rounded-2xl p-8 text-center text-xs text-slate-400">A Leila ainda não adicionou exercícios neste treino.</div>
+            ` : wo.exercises.map(ex => {
+              const checkKey = `${todayISO}_${wo.key}_${ex.id}`;
+              const checked = !!completedMap[checkKey];
+              return `
+                <div class="glass-card rounded-2xl p-4 transition ${checked ? 'border-emerald-500/50 bg-emerald-500/5' : 'hover:border-obsidian-600'}">
+                  <div class="flex items-start gap-3.5">
+                    <button onclick="studentToggleExercise('${esc(wo.key)}', '${esc(ex.id)}')"
+                      class="mt-0.5 w-7 h-7 rounded-xl border-2 flex items-center justify-center shrink-0 transition ${
+                        checked ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-obsidian-600 bg-obsidian-950 hover:border-rosefit-400'
+                      }" aria-label="Marcar exercício">
+                      ${checked ? '<i data-lucide="check" class="w-4 h-4"></i>' : ''}
+                    </button>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="text-sm sm:text-base font-bold ${checked ? 'line-through text-slate-400' : 'text-white'}">${esc(ex.name)}</h4>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-obsidian-800 text-slate-300">${esc(ex.group)}</span>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-2 mt-2.5 text-xs">
+                        <span class="px-2.5 py-1 rounded-lg bg-obsidian-950 border border-obsidian-800 text-slate-200"><strong class="text-white">${esc(ex.sets)}</strong> séries</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-obsidian-950 border border-obsidian-800 text-slate-200"><strong class="text-white">${esc(ex.reps)}</strong> reps</span>
+                        ${ex.load ? `<span class="px-2.5 py-1 rounded-lg bg-rosefit-500/10 border border-rosefit-500/25 text-rosefit-400 font-semibold">${esc(ex.load)}</span>` : ''}
+                        <button onclick="startRestTimer(${parseInt(ex.rest) || 60}, '${esc(ex.name)}')" class="px-2.5 py-1 rounded-lg bg-gold-400/10 border border-gold-400/25 text-gold-300 font-mono flex items-center gap-1 hover:bg-gold-400/20 transition">
+                          <i data-lucide="timer" class="w-3 h-3"></i>
+                          <span>${parseInt(ex.rest) || 60}s</span>
+                        </button>
+                      </div>
+                      ${ex.note ? `<p class="text-[11px] text-gold-300/90 mt-2 flex items-start gap-1.5"><i data-lucide="info" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i><span>${esc(ex.note)}</span></p>` : ''}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="glass-card rounded-2xl p-8 text-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-gold-400/15 text-gold-400 flex items-center justify-center mx-auto">
+              <i data-lucide="${slot === 'CARDIO' ? 'heart-pulse' : 'coffee'}" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-base font-bold text-white">${slot === 'CARDIO' ? 'Cardio & Mobilidade' : 'Dia de Descanso'}</h3>
+            <p class="text-xs text-slate-400 max-w-sm mx-auto">
+              ${slot === 'CARDIO' ? 'Faça de 20 a 35 minutos de caminhada inclinada, escada ou bike em ritmo moderado.' : 'Recuperação também faz parte do resultado! Hidrate-se bem e descanse.'}
+            </p>
+          </div>
+        `}
+
+        <!-- Coach Notes -->
+        ${(s.generalNotes || s.restrictions) ? `
+          <div class="glass-card rounded-2xl p-4 space-y-2">
+            <div class="flex items-center gap-2 text-xs font-bold text-gold-400">
+              <i data-lucide="message-square" class="w-4 h-4"></i>
+              <span>Recados da Leila</span>
+            </div>
+            ${s.generalNotes ? `<p class="text-xs text-slate-300 leading-relaxed">${esc(s.generalNotes)}</p>` : ''}
+            ${s.restrictions ? `<p class="text-xs text-rosefit-400 leading-relaxed"><strong>Atenção:</strong> ${esc(s.restrictions)}</p>` : ''}
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function startStudentWorkout(woKey, dayKey) {
+      const s = getActiveStudent();
+      if (!s) return;
+      s.activeSession = {
+        status: 'running',
+        workoutKey: woKey,
+        dayKey: dayKey,
+        elapsedSeconds: 0,
+        startedAtMs: Date.now()
+      };
+      saveState();
+      renderStudentPortal();
+      ensureSessionTicker();
+      lucide.createIcons();
+      showToast('Treino iniciado! Cronômetro rodando.');
+    }
+
+    function togglePauseStudentWorkout() {
+      const s = getActiveStudent();
+      if (!s || !s.activeSession) return;
+      if (s.activeSession.status === 'running') {
+        s.activeSession.elapsedSeconds += Math.floor((Date.now() - (s.activeSession.startedAtMs || Date.now())) / 1000);
+        s.activeSession.startedAtMs = null;
+        s.activeSession.status = 'paused';
+        stopSessionTicker();
+        showToast('Treino pausado.', 'info');
+      } else if (s.activeSession.status === 'paused') {
+        s.activeSession.startedAtMs = Date.now();
+        s.activeSession.status = 'running';
+        ensureSessionTicker();
+        showToast('Treino retomado!');
+      }
+      saveState();
+      renderStudentPortal();
+      lucide.createIcons();
+    }
+
+    function finishStudentWorkout(woKey, dayLabel) {
+      const s = getActiveStudent();
+      if (!s) return;
+      const duration = getLiveElapsedSeconds(s);
+      const wo = s.workouts.find(w => w.key === woKey);
+      const todayISO = getTodayISO();
+      const completedMap = s.completedExercises || {};
+      const doneEx = wo ? wo.exercises.filter(e => completedMap[`${todayISO}_${wo.key}_${e.id}`]).length : 0;
+      const totalEx = wo ? wo.exercises.length : 0;
+
+      if (!s.completedLog) s.completedLog = [];
+      s.completedLog.unshift({
+        id: uid('log'),
+        date: todayISO,
+        dayLabel: dayLabel,
+        workoutKey: woKey,
+        workoutName: wo ? wo.name : `Treino ${woKey}`,
+        durationSeconds: duration,
+        completedCount: doneEx,
+        totalCount: totalEx
+      });
+
+      s.activeSession = { status: 'idle', workoutKey: null, dayKey: null, elapsedSeconds: 0, startedAtMs: null };
+      stopSessionTicker();
+      saveState();
+      renderStudentPortal();
+      lucide.createIcons();
+      showToast(`Treino salvo! Tempo total: ${formatDurationFriendly(duration)}`);
+    }
+
+    function studentToggleExercise(woKey, exId) {
+      const s = getActiveStudent();
+      if (!s) return;
+      if (!s.completedExercises) s.completedExercises = {};
+      const key = `${getTodayISO()}_${woKey}_${exId}`;
+      s.completedExercises[key] = !s.completedExercises[key];
+      saveState();
+      renderStudentPortal();
+      lucide.createIcons();
+    }
+
+    function renderStudentHistory(s, container) {
+      const logs = s.completedLog || [];
+      const totalSec = logs.reduce((a, l) => a + (l.durationSeconds || 0), 0);
+      container.innerHTML = `
+        <div class="grid grid-cols-2 gap-3">
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-slate-400">Treinos concluídos</div>
+            <div class="text-2xl font-black text-white mt-1">${logs.length}</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-slate-400">Tempo total treinado</div>
+            <div class="text-2xl font-black text-gold-400 mt-1">${formatDurationFriendly(totalSec)}</div>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="p-4 border-b border-obsidian-800">
+            <h3 class="text-sm font-bold text-white">Histórico de Sessões</h3>
+          </div>
+          ${logs.length === 0 ? `<div class="p-8 text-center text-xs text-slate-400">Nenhum treino finalizado ainda.</div>` : `
+            <div class="divide-y divide-obsidian-800">
+              ${logs.map(l => `
+                <div class="p-4 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold text-white truncate">${esc(l.workoutName)}</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">${formatDateBR(l.date)} • ${esc(l.dayLabel || '')} • ${l.completedCount}/${l.totalCount} exercícios</div>
+                  </div>
+                  <div class="badge-gold px-3 py-1 rounded-full text-xs font-mono font-bold shrink-0">${formatDurationFriendly(l.durationSeconds)}</div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderStudentMedidas(s, container) {
+      const avs = (s.assessments || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+      const latest = avs[0];
+      const imc = latest ? calcIMC(latest.weight, latest.height) : null;
+      container.innerHTML = `
+        <div class="grid grid-cols-3 gap-3">
+          <div class="glass-card rounded-2xl p-4 text-center">
+            <div class="text-[11px] text-slate-400">Peso</div>
+            <div class="text-xl font-black text-white mt-1">${latest ? latest.weight + ' kg' : '—'}</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 text-center">
+            <div class="text-[11px] text-slate-400">IMC</div>
+            <div class="text-xl font-black text-gold-400 mt-1">${imc ? imc.toFixed(1) : '—'}</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 text-center">
+            <div class="text-[11px] text-slate-400">% Gordura</div>
+            <div class="text-xl font-black text-rosefit-400 mt-1">${latest && latest.bodyFat ? latest.bodyFat + '%' : '—'}</div>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="p-4 border-b border-obsidian-800">
+            <h3 class="text-sm font-bold text-white">Avaliações feitas pela Leila</h3>
+          </div>
+          ${avs.length === 0 ? `<div class="p-8 text-center text-xs text-slate-400">Sem avaliações registradas ainda.</div>` : `
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead>
+                  <tr class="bg-obsidian-950/50 text-slate-400 border-b border-obsidian-800">
+                    <th class="py-2.5 px-3">Data</th>
+                    <th class="py-2.5 px-2 text-center">Peso</th>
+                    <th class="py-2.5 px-2 text-center">Cintura</th>
+                    <th class="py-2.5 px-2 text-center">Quadril</th>
+                    <th class="py-2.5 px-2 text-center">Coxa</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-obsidian-800">
+                  ${avs.map(a => `
+                    <tr>
+                      <td class="py-2.5 px-3 font-semibold text-gold-400">${formatDateBR(a.date)}</td>
+                      <td class="py-2.5 px-2 text-center text-white font-bold">${a.weight}kg</td>
+                      <td class="py-2.5 px-2 text-center text-slate-300">${a.waist || '—'}</td>
+                      <td class="py-2.5 px-2 text-center text-slate-300">${a.hip || '—'}</td>
+                      <td class="py-2.5 px-2 text-center text-slate-300">${a.thigh || '—'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // PORTAL 2: ACESSO DA LEILA (PERSONAL)
+    // =========================================================================
+    const VIEW_META = {
+      dashboard: { title: 'Visão Geral', sub: 'Acompanhamento em tempo real do aluno e treinos concluídos' },
+      ficha: { title: 'Ficha & Semana', sub: 'Monte os treinos — alterações aparecem imediatamente para o aluno' },
+      alunos: { title: 'Alunos', sub: 'Gerencie fichas, objetivos e acesse como aluno' },
+      avaliacao: { title: 'Avaliação & Medidas', sub: 'Histórico de peso, IMC, RCQ e evolução corporal' },
+      biblioteca: { title: 'Biblioteca de Exercícios', sub: 'Catálogo por grupo muscular com dicas de execução' },
+      ferramentas: { title: 'Timer & Calculadoras', sub: 'Descanso com áudio, 1RM e meta hídrica/calórica' },
+      impressao: { title: 'Imprimir / Exportar Ficha', sub: 'Visualização limpa para PDF, impressão ou WhatsApp' },
+    };
+
+    function switchView(viewKey) {
+      state.activeView = viewKey;
+      saveState();
+      document.querySelectorAll('#main-content > section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById('view-' + viewKey);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.view === viewKey));
+      const meta = VIEW_META[viewKey] || VIEW_META.dashboard;
+      document.getElementById('page-title').textContent = meta.title;
+      document.getElementById('page-subtitle').textContent = meta.sub;
+      toggleMobileMenu(false);
+      renderCurrentAdminView();
+    }
+
+    function renderSidebarStudents() {
+      const sel = document.getElementById('sidebar-student-select');
+      if (sel) sel.innerHTML = state.students.map(s => `<option value="${esc(s.id)}" ${s.id === state.activeStudentId ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+    }
+
+    function renderCurrentAdminView() {
+      renderSidebarStudents();
+      const v = state.activeView;
+      if (v === 'dashboard') renderDashboard();
+      else if (v === 'ficha') renderFicha();
+      else if (v === 'alunos') renderAlunos();
+      else if (v === 'avaliacao') renderAvaliacao();
+      else if (v === 'biblioteca') renderBiblioteca();
+      else if (v === 'ferramentas') renderFerramentas();
+      else if (v === 'impressao') renderImpressao();
+      lucide.createIcons();
+    }
+
+    function renderDashboard() {
+      const s = getActiveStudent();
+      const el = document.getElementById('view-dashboard');
+      if (!s) return;
+
+      const todayKey = getTodayWeekKey();
+      const logs = s.completedLog || [];
+      const avgSec = logs.length ? Math.round(logs.reduce((a, l) => a + (l.durationSeconds || 0), 0) / logs.length) : 0;
+      const totalExercises = s.workouts.reduce((acc, w) => acc + w.exercises.length, 0);
+      const lastAv = s.assessments && s.assessments.length ? s.assessments[s.assessments.length - 1] : null;
+      const imc = lastAv ? calcIMC(lastAv.weight, lastAv.height) : null;
+      const imcInfo = imcLabel(imc);
+
+      el.innerHTML = `
+        <div class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="arm-flex-mini w-14 h-14 shrink-0 hidden sm:block"><svg viewBox="0 0 24 24" fill="none" stroke="#c8f53c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Leila Fit"><path d="M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.105 0-1.64-.444-2-1"/><path d="M15 14a5 5 0 0 0-7.584 2"/><path d="M9.964 6.825C8.019 7.977 9.5 13 8 15"/></svg></div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="badge-rose text-[11px] font-semibold px-2.5 py-0.5 rounded-full">${esc(s.goal)}</span>
+                <span class="badge-gold text-[11px] font-semibold px-2.5 py-0.5 rounded-full">${esc(s.level)}</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white truncate">${esc(s.name)}</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Frequência: ${esc(s.frequency)} • Validade: <span class="text-gold-400 font-semibold">${formatDateBR(s.renewDate)}</span></p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchView('ficha')" class="btn-primary px-4 py-2.5 text-xs flex items-center gap-1.5">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              <span>Editar Ficha</span>
+            </button>
+            <button onclick="previewActiveStudentPortal()" class="btn-gold px-4 py-2.5 text-xs flex items-center gap-1.5">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+              <span>Ver como Aluno(a)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-2"><span>Sessões concluídas</span><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i></div>
+            <div class="text-2xl font-black text-white">${logs.length}</div>
+            <div class="text-[11px] text-slate-400 mt-1">Registradas pelo aluno</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-2"><span>Tempo médio</span><i data-lucide="timer" class="w-4 h-4 text-gold-400"></i></div>
+            <div class="text-2xl font-black text-white">${avgSec ? formatDurationFriendly(avgSec) : '—'}</div>
+            <div class="text-[11px] text-slate-400 mt-1">Por sessão finalizada</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-2"><span>Exercícios na ficha</span><i data-lucide="dumbbell" class="w-4 h-4 text-rosefit-400"></i></div>
+            <div class="text-2xl font-black text-white">${totalExercises}</div>
+            <div class="text-[11px] text-slate-400 mt-1">${s.workouts.length} divisões ativas</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-2"><span>IMC atual</span><i data-lucide="activity" class="w-4 h-4 text-sky-400"></i></div>
+            <div class="text-2xl font-black text-white">${imc ? imc.toFixed(1) : '—'}</div>
+            <div class="text-[11px] ${imcInfo.color} mt-1">${lastAv ? lastAv.weight + 'kg • ' + imcInfo.label : 'Sem avaliação'}</div>
+          </div>
+        </div>
+
+        <!-- Recent student completed workouts (Connected Live!) -->
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="p-4 border-b border-obsidian-800 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-white">Últimos Treinos Feitos por ${esc(s.name)}</h3>
+              <p class="text-[11px] text-slate-400">Atualiza automaticamente quando o aluno finaliza o cronômetro</p>
+            </div>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Conectado</span>
+          </div>
+          ${logs.length === 0 ? `<div class="p-6 text-center text-xs text-slate-400">O aluno ainda não finalizou nenhum treino pelo cronômetro.</div>` : `
+            <div class="divide-y divide-obsidian-800">
+              ${logs.slice(0, 5).map(l => `
+                <div class="px-4 py-3 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="text-sm font-semibold text-white truncate">${esc(l.workoutName)}</div>
+                    <div class="text-[11px] text-slate-400">${formatDateBR(l.date)} • ${esc(l.dayLabel || '')} • ${l.completedCount}/${l.totalCount} exercícios marcados</div>
+                  </div>
+                  <div class="badge-gold px-3 py-1 rounded-full text-xs font-mono font-bold shrink-0">${formatDurationFriendly(l.durationSeconds)}</div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="glass-card rounded-2xl p-5">
+            <h3 class="text-sm font-bold text-white mb-1">Volume de Séries por Grupo Muscular</h3>
+            <p class="text-xs text-slate-400 mb-4">Distribuição da ficha atual</p>
+            <div class="relative h-64"><canvas id="chart-muscle-volume"></canvas></div>
+          </div>
+          <div class="glass-card rounded-2xl p-5">
+            <h3 class="text-sm font-bold text-white mb-1">Evolução de Peso Corporal</h3>
+            <p class="text-xs text-slate-400 mb-4">Histórico das avaliações (kg)</p>
+            <div class="relative h-64"><canvas id="chart-weight-trend"></canvas></div>
+          </div>
+        </div>
+      `;
+      renderDashboardCharts(s);
+    }
+
+    function renderDashboardCharts(s) {
+      const counts = {};
+      s.workouts.forEach(w => w.exercises.forEach(e => { counts[e.group || 'Outro'] = (counts[e.group || 'Outro'] || 0) + (parseInt(e.sets) || 0); }));
+      const labels = Object.keys(counts);
+      if (charts.muscle) charts.muscle.destroy();
+      const c1 = document.getElementById('chart-muscle-volume');
+      if (c1) {
+        charts.muscle = new Chart(c1, {
+          type: 'bar',
+          data: {
+            labels: labels.length ? labels : ['Sem dados'],
+            datasets: [{ label: 'Séries', data: labels.length ? labels.map(k => counts[k]) : [0], backgroundColor: 'rgba(255,92,154,0.8)', borderColor: '#ff5c9a', borderWidth: 1, borderRadius: 6 }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
+              y: { beginAtZero: true, ticks: { color: '#94a3b8', stepSize: 2 }, grid: { color: 'rgba(148,163,184,0.1)' } }
+            }
+          }
+        });
+      }
+
+      const avs = (s.assessments || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+      if (charts.weight) charts.weight.destroy();
+      const c2 = document.getElementById('chart-weight-trend');
+      if (c2) {
+        charts.weight = new Chart(c2, {
+          type: 'line',
+          data: {
+            labels: avs.length ? avs.map(a => formatDateBR(a.date)) : ['Sem dados'],
+            datasets: [{ label: 'Peso (kg)', data: avs.length ? avs.map(a => a.weight) : [0], borderColor: '#c8f53c', backgroundColor: 'rgba(200,245,60,0.14)', fill: true, tension: 0.35, pointBackgroundColor: '#c8f53c', pointRadius: 4 }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
+              y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }
+            }
+          }
+        });
+      }
+    }
+
+    // FICHA & SEMANA (ADMIN)
+    function renderFicha() {
+      const s = getActiveStudent();
+      const el = document.getElementById('view-ficha');
+      if (!s) return;
+      const activeWo = getActiveWorkout(s);
+      const scheduleOptions = [...s.workouts.map(w => ({ val: w.key, label: `Treino ${w.key}` })), { val: 'CARDIO', label: 'Cardio' }, { val: 'DESCANSO', label: 'Descanso' }];
+      const todayISO = getTodayISO();
+      const completedMap = s.completedExercises || {};
+
+      el.innerHTML = `
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-sm font-bold text-white">Grade Semanal de ${esc(s.name)}</h2>
+              <p class="text-xs text-slate-400">O que você definir aqui aparece automaticamente no acesso do aluno</p>
+            </div>
+            <button onclick="openAddWorkoutModal()" class="btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 self-start sm:self-auto">
+              <i data-lucide="plus" class="w-3.5 h-3.5 text-gold-400"></i>
+              <span>Nova Divisão</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+            ${WEEK_DAYS.map(d => `
+              <div class="bg-obsidian-950/70 border border-obsidian-700 rounded-xl p-2.5">
+                <div class="text-[11px] font-bold text-slate-400 mb-1.5">${d.label}</div>
+                <select class="input-dark text-xs py-1.5 px-2" onchange="updateWeeklySlot('${d.key}', this.value)">
+                  ${scheduleOptions.map(opt => `<option value="${esc(opt.val)}" ${s.weeklySchedule[d.key] === opt.val ? 'selected' : ''}>${esc(opt.label)}</option>`).join('')}
+                </select>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          ${s.workouts.map(w => `
+            <button onclick="selectWorkoutKey('${esc(w.key)}')"
+              class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 border ${activeWo && activeWo.key === w.key ? 'bg-rosefit-500 text-white border-rosefit-500' : 'bg-obsidian-900 text-slate-300 border-obsidian-700 hover:border-obsidian-600'}">
+              <span>Treino ${esc(w.key)}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] ${activeWo && activeWo.key === w.key ? 'bg-white/20' : 'bg-obsidian-800 text-slate-400'}">${w.exercises.length}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        ${activeWo ? `
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="p-5 border-b border-obsidian-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-lg font-extrabold text-white truncate">${esc(activeWo.name)}</h3>
+                  <button onclick="openEditWorkoutModal('${esc(activeWo.key)}')" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-obsidian-800"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                  ${s.workouts.length > 1 ? `<button onclick="deleteWorkout('${esc(activeWo.key)}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rosefit-400 hover:bg-obsidian-800"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">${esc(activeWo.focus || '')}</p>
+              </div>
+              <button onclick="openExerciseModal(null)" class="btn-primary px-4 py-2 text-xs flex items-center gap-1.5 self-start md:self-auto">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Adicionar Exercício</span>
+              </button>
+            </div>
+            ${activeWo.exercises.length === 0 ? `<div class="p-8 text-center text-xs text-slate-400">Nenhum exercício cadastrado ainda.</div>` : `
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-obsidian-800 bg-obsidian-950/40">
+                      <th class="py-3 px-4 w-10 text-center">Hoje</th>
+                      <th class="py-3 px-3">Exercício</th>
+                      <th class="py-3 px-3 hidden md:table-cell">Grupo</th>
+                      <th class="py-3 px-2 text-center">Séries</th>
+                      <th class="py-3 px-2 text-center">Reps</th>
+                      <th class="py-3 px-2 text-center">Carga</th>
+                      <th class="py-3 px-2 text-center">Desc.</th>
+                      <th class="py-3 px-4 text-right">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-obsidian-800 text-sm">
+                    ${activeWo.exercises.map((ex, idx) => {
+                      const done = !!completedMap[`${todayISO}_${activeWo.key}_${ex.id}`];
+                      return `
+                        <tr class="hover:bg-obsidian-800/40">
+                          <td class="py-3 px-4 text-center">${done ? '<span class="text-emerald-400 font-bold">✓</span>' : '<span class="text-slate-600">•</span>'}</td>
+                          <td class="py-3 px-3">
+                            <div class="font-semibold text-white">${esc(ex.name)}</div>
+                            ${ex.note ? `<div class="text-[11px] text-gold-400/90 mt-0.5">${esc(ex.note)}</div>` : ''}
+                          </td>
+                          <td class="py-3 px-3 hidden md:table-cell"><span class="text-[11px] px-2 py-0.5 rounded-full bg-obsidian-800 text-slate-300">${esc(ex.group)}</span></td>
+                          <td class="py-3 px-2 text-center font-bold text-white">${esc(ex.sets)}</td>
+                          <td class="py-3 px-2 text-center text-slate-200">${esc(ex.reps)}</td>
+                          <td class="py-3 px-2 text-center text-rosefit-400 font-semibold">${esc(ex.load || '—')}</td>
+                          <td class="py-3 px-2 text-center font-mono text-xs text-gold-300">${parseInt(ex.rest) || 60}s</td>
+                          <td class="py-3 px-4 text-right whitespace-nowrap">
+                            <button onclick="moveExercise('${esc(activeWo.key)}', ${idx}, -1)" class="p-1 text-slate-400 hover:text-white ${idx===0?'opacity-30 pointer-events-none':''}"><i data-lucide="arrow-up" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="moveExercise('${esc(activeWo.key)}', ${idx}, 1)" class="p-1 text-slate-400 hover:text-white ${idx===activeWo.exercises.length-1?'opacity-30 pointer-events-none':''}"><i data-lucide="arrow-down" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="openExerciseModal('${esc(ex.id)}')" class="p-1 text-slate-400 hover:text-gold-400"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="deleteExercise('${esc(activeWo.key)}', '${esc(ex.id)}')" class="p-1 text-slate-400 hover:text-rosefit-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-2">
+              <label for="general-notes-area" class="text-sm font-bold text-white">Recados / Observações da Leila para o aluno</label>
+              <button onclick="saveGeneralNotes()" class="btn-secondary px-3 py-1 text-xs">Salvar Recado</button>
+            </div>
+            <textarea id="general-notes-area" rows="2" class="input-dark text-xs">${esc(s.generalNotes || '')}</textarea>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function updateWeeklySlot(dayKey, val) {
+      const s = getActiveStudent();
+      s.weeklySchedule[dayKey] = val;
+      saveState();
+      showToast('Semana atualizada! Já aparece para o aluno.');
+    }
+    function selectWorkoutKey(key) { state.activeWorkoutKey = key; saveState(); renderFicha(); lucide.createIcons(); }
+    function saveGeneralNotes() { getActiveStudent().generalNotes = document.getElementById('general-notes-area').value.trim(); saveState(); showToast('Recado salvo e sincronizado!'); }
+    function moveExercise(woKey, idx, dir) {
+      const wo = getActiveStudent().workouts.find(w => w.key === woKey);
+      const n = idx + dir;
+      if (n < 0 || n >= wo.exercises.length) return;
+      [wo.exercises[idx], wo.exercises[n]] = [wo.exercises[n], wo.exercises[idx]];
+      saveState(); renderFicha(); lucide.createIcons();
+    }
+    function deleteExercise(woKey, exId) {
+      const wo = getActiveStudent().workouts.find(w => w.key === woKey);
+      openConfirm('Remover exercício', 'Deseja remover este exercício?', () => {
+        wo.exercises = wo.exercises.filter(e => e.id !== exId);
+        saveState(); renderFicha(); lucide.createIcons(); showToast('Exercício removido.');
+      });
+    }
+
+    function openAddWorkoutModal() {
+      const s = getActiveStudent();
+      const letters = ['A','B','C','D','E','F','G'];
+      const used = s.workouts.map(w => w.key);
+      const nextKey = letters.find(l => !used.includes(l)) || ('T' + (s.workouts.length + 1));
+      openModal('Nova Divisão', `
+        <form onsubmit="submitNewWorkout(event)" class="space-y-4">
+          <div class="grid grid-cols-3 gap-3">
+            <div><label class="text-xs text-slate-400 block mb-1">Sigla</label><input id="nw-key" maxlength="4" value="${esc(nextKey)}" required class="input-dark uppercase font-bold" /></div>
+            <div class="col-span-2"><label class="text-xs text-slate-400 block mb-1">Nome</label><input id="nw-name" required placeholder="Treino ${esc(nextKey)} — Foco" class="input-dark" /></div>
+          </div>
+          <div><label class="text-xs text-slate-400 block mb-1">Foco</label><input id="nw-focus" class="input-dark" /></div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="btn-secondary px-4 py-2 text-xs">Cancelar</button><button type="submit" class="btn-primary px-4 py-2 text-xs">Criar</button></div>
+        </form>
+      `);
+    }
+    function submitNewWorkout(e) {
+      e.preventDefault();
+      const s = getActiveStudent();
+      const key = document.getElementById('nw-key').value.trim().toUpperCase();
+      if (s.workouts.some(w => w.key === key)) { showToast('Sigla já existe.', 'error'); return; }
+      s.workouts.push({ key, name: document.getElementById('nw-name').value.trim(), focus: document.getElementById('nw-focus').value.trim(), exercises: [] });
+      state.activeWorkoutKey = key;
+      saveState(); closeModal(); renderFicha(); lucide.createIcons(); showToast(`Divisão ${key} criada!`);
+    }
+    function openEditWorkoutModal(woKey) {
+      const wo = getActiveStudent().workouts.find(w => w.key === woKey);
+      openModal(`Editar Treino ${wo.key}`, `
+        <form onsubmit="submitEditWorkout(event,'${esc(wo.key)}')" class="space-y-4">
+          <div><label class="text-xs text-slate-400 block mb-1">Nome</label><input id="ew-name" value="${esc(wo.name)}" required class="input-dark" /></div>
+          <div><label class="text-xs text-slate-400 block mb-1">Foco</label><input id="ew-focus" value="${esc(wo.focus || '')}" class="input-dark" /></div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="btn-secondary px-4 py-2 text-xs">Cancelar</button><button type="submit" class="btn-primary px-4 py-2 text-xs">Salvar</button></div>
+        </form>
+      `);
+    }
+    function submitEditWorkout(e, woKey) {
+      e.preventDefault();
+      const wo = getActiveStudent().workouts.find(w => w.key === woKey);
+      wo.name = document.getElementById('ew-name').value.trim();
+      wo.focus = document.getElementById('ew-focus').value.trim();
+      saveState(); closeModal(); renderFicha(); lucide.createIcons(); showToast('Treino atualizado!');
+    }
+    function deleteWorkout(woKey) {
+      const s = getActiveStudent();
+      openConfirm(`Excluir Treino ${woKey}`, 'Remover esta divisão e seus exercícios?', () => {
+        s.workouts = s.workouts.filter(w => w.key !== woKey);
+        Object.keys(s.weeklySchedule).forEach(d => { if (s.weeklySchedule[d] === woKey) s.weeklySchedule[d] = 'DESCANSO'; });
+        state.activeWorkoutKey = s.workouts[0].key;
+        saveState(); renderFicha(); lucide.createIcons(); showToast('Divisão excluída.');
+      });
+    }
+
+    function openExerciseModal(exId, prefillLib = null) {
+      const wo = getActiveWorkout(getActiveStudent());
+      const existing = exId ? wo.exercises.find(e => e.id === exId) : null;
+      const item = existing || prefillLib || { name: '', group: 'Glúteos', sets: '3', reps: '12', load: '', rest: 60, note: '' };
+      openModal(existing ? 'Editar Exercício' : `Adicionar ao Treino ${wo.key}`, `
+        <form onsubmit="submitExerciseForm(event,'${existing ? esc(existing.id) : ''}')" class="space-y-4">
+          ${!existing ? `
+            <div class="bg-obsidian-950/70 p-3 rounded-xl border border-obsidian-800">
+              <label class="text-[11px] font-semibold text-gold-400 block mb-1.5">Preencher rápido da Biblioteca</label>
+              <select class="input-dark text-xs" onchange="applyLibPicker(this.value)">
+                <option value="">— Escolher exercício —</option>
+                ${state.library.map(l => `<option value="${esc(l.id)}">${esc(l.group)} • ${esc(l.name)}</option>`).join('')}
+              </select>
+            </div>
+          ` : ''}
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2"><label class="text-xs text-slate-400 block mb-1">Nome</label><input id="ex-name" value="${esc(item.name)}" required class="input-dark" /></div>
+            <div><label class="text-xs text-slate-400 block mb-1">Grupo</label><select id="ex-group" class="input-dark">${MUSCLE_GROUPS.map(g => `<option value="${esc(g)}" ${item.group===g?'selected':''}>${esc(g)}</option>`).join('')}</select></div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div><label class="text-xs text-slate-400 block mb-1">Séries</label><input id="ex-sets" value="${esc(item.sets||'3')}" required class="input-dark text-center" /></div>
+            <div><label class="text-xs text-slate-400 block mb-1">Reps</label><input id="ex-reps" value="${esc(item.reps||'12')}" required class="input-dark text-center" /></div>
+            <div><label class="text-xs text-slate-400 block mb-1">Carga</label><input id="ex-load" value="${esc(item.load||'')}" placeholder="Ex: 20 kg" class="input-dark text-center" /></div>
+            <div><label class="text-xs text-slate-400 block mb-1">Desc. (s)</label><input id="ex-rest" type="number" value="${esc(item.rest||60)}" class="input-dark text-center" /></div>
+          </div>
+          <div><label class="text-xs text-slate-400 block mb-1">Observação / Técnica</label><input id="ex-note" value="${esc(item.note||item.tip||'')}" class="input-dark" /></div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="btn-secondary px-4 py-2 text-xs">Cancelar</button><button type="submit" class="btn-primary px-4 py-2 text-xs">${existing?'Salvar':'Adicionar'}</button></div>
+        </form>
+      `);
+    }
+    function applyLibPicker(id) {
+      const l = state.library.find(x => x.id === id);
+      if (!l) return;
+      document.getElementById('ex-name').value = l.name;
+      document.getElementById('ex-group').value = l.group;
+      document.getElementById('ex-note').value = l.tip || '';
+    }
+    function submitExerciseForm(e, existingId) {
+      e.preventDefault();
+      const wo = getActiveWorkout(getActiveStudent());
+      const payload = {
+        id: existingId || uid('w'),
+        name: document.getElementById('ex-name').value.trim(),
+        group: document.getElementById('ex-group').value,
+        sets: document.getElementById('ex-sets').value.trim(),
+        reps: document.getElementById('ex-reps').value.trim(),
+        load: document.getElementById('ex-load').value.trim(),
+        rest: parseInt(document.getElementById('ex-rest').value) || 60,
+        note: document.getElementById('ex-note').value.trim()
+      };
+      if (existingId) {
+        const i = wo.exercises.findIndex(x => x.id === existingId);
+        if (i !== -1) wo.exercises[i] = payload;
+      } else wo.exercises.push(payload);
+      saveState(); closeModal(); renderFicha(); lucide.createIcons(); showToast('Ficha atualizada! Sincronizado com o aluno.');
+    }
+
+    // ALUNOS
+    function renderAlunos() {
+      const el = document.getElementById('view-alunos');
+      el.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-white">Alunos Cadastrados (${state.students.length})</h2>
+            <p class="text-xs text-slate-400">Edite fichas ou abra direto no modo aluno</p>
+          </div>
+          <button onclick="openNewStudentModal()" class="btn-primary px-4 py-2 text-xs flex items-center gap-2 self-start sm:self-auto"><i data-lucide="user-plus" class="w-4 h-4"></i><span>Novo(a) Aluno(a)</span></button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          ${state.students.map(s => `
+            <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 ${s.id===state.activeStudentId ? 'border-rosefit-500/60 ring-1 ring-rosefit-500/40' : ''}">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <div>
+                    <h3 class="text-base font-bold text-white">${esc(s.name)}</h3>
+                    <p class="text-xs text-slate-400">${esc(s.goal)} • ${esc(s.level)}</p>
+                  </div>
+                  <span class="badge-gold text-[10px] font-bold px-2 py-0.5 rounded-full">${s.workouts.length} treinos</span>
+                </div>
+                <div class="text-xs text-slate-400">Sessões concluídas: <strong class="text-emerald-400">${(s.completedLog||[]).length}</strong></div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="selectStudentAndEdit('${esc(s.id)}')" class="btn-primary flex-1 py-2 text-xs">Editar Ficha</button>
+                <button onclick="openStudentAsView('${esc(s.id)}')" class="btn-gold px-3 py-2 text-xs" title="Abrir como aluno">Ver Aluno</button>
+                ${state.students.length > 1 ? `<button onclick="deleteStudent('${esc(s.id)}')" class="btn-secondary p-2 text-rosefit-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+    function selectStudentAndEdit(id) { state.activeStudentId = id; state.activeWorkoutKey = getActiveStudent().workouts[0]?.key || 'A'; saveState(); switchView('ficha'); }
+    function openStudentAsView(id) { state.activeStudentId = id; previewActiveStudentPortal(); }
+    function deleteStudent(id) {
+      const s = state.students.find(x => x.id === id);
+      openConfirm('Excluir Aluno(a)', `Excluir a ficha de ${s.name}?`, () => {
+        state.students = state.students.filter(x => x.id !== id);
+        if (state.activeStudentId === id) state.activeStudentId = state.students[0].id;
+        saveState(); renderCurrentAdminView(); showToast('Aluno excluído.');
+      });
+    }
+
+    function openNewStudentModal() {
+      const today = getTodayISO();
+      const renew = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
+      openModal('Cadastrar Novo(a) Aluno(a)', `
+        <form onsubmit="submitNewStudent(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2"><label class="text-xs text-slate-400 block mb-1">Nome completo</label><input id="ns-name" required class="input-dark" placeholder="Ex: Mariana Costa" /></div>
+            <div><label class="text-xs text-slate-400 block mb-1">Idade</label><input id="ns-age" type="number" value="25" class="input-dark" /></div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div><label class="text-xs text-slate-400 block mb-1">Sexo</label><select id="ns-sex" class="input-dark"><option value="F">Feminino</option><option value="M">Masculino</option></select></div>
+            <div><label class="text-xs text-slate-400 block mb-1">Objetivo</label><input id="ns-goal" value="Hipertrofia" class="input-dark" /></div>
+            <div class="col-span-2 sm:col-span-1"><label class="text-xs text-slate-400 block mb-1">Nível</label><select id="ns-level" class="input-dark"><option>Iniciante</option><option>Intermediário</option><option>Avançado</option></select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-xs text-slate-400 block mb-1">Início</label><input id="ns-start" type="date" value="${today}" class="input-dark" /></div>
+            <div><label class="text-xs text-slate-400 block mb-1">Validade</label><input id="ns-renew" type="date" value="${renew}" class="input-dark" /></div>
+          </div>
+          <div>
+            <label class="text-xs text-gold-400 font-semibold block mb-1">Template inicial</label>
+            <select id="ns-template" class="input-dark">
+              <option value="ABCD_FEM">ABCD — Ênfase Glúteos &amp; Pernas</option>
+              <option value="ABC">ABC Clássico — Push / Pull / Legs</option>
+              <option value="FULLBODY">Full Body — Iniciante</option>
+              <option value="BLANK">Ficha em branco</option>
+            </select>
+          </div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="btn-secondary px-4 py-2 text-xs">Cancelar</button><button type="submit" class="btn-primary px-4 py-2 text-xs">Criar Ficha</button></div>
+        </form>
+      `);
+    }
+    function submitNewStudent(e) {
+      e.preventDefault();
+      const tplType = document.getElementById('ns-template').value;
+      const tpl = buildTemplateWorkouts(tplType);
+      const id = uid('stu');
+      const name = document.getElementById('ns-name').value.trim();
+      state.students.unshift({
+        id, name,
+        age: parseInt(document.getElementById('ns-age').value) || 0,
+        sex: document.getElementById('ns-sex').value,
+        phone: '', goal: document.getElementById('ns-goal').value.trim(),
+        level: document.getElementById('ns-level').value,
+        frequency: tplType === 'ABCD_FEM' ? '4x / semana' : tplType === 'ABC' ? '5–6x / semana' : '3x / semana',
+        startDate: document.getElementById('ns-start').value, renewDate: document.getElementById('ns-renew').value,
+        restrictions: '', generalNotes: 'Aquecimento leve antes do primeiro exercício.',
+        weeklySchedule: tpl.schedule, workouts: tpl.workouts,
+        activeSession: { status: 'idle', workoutKey: null, dayKey: null, elapsedSeconds: 0, startedAtMs: null },
+        completedLog: [], completedExercises: {}, assessments: []
+      });
+      state.activeStudentId = id;
+      state.activeWorkoutKey = tpl.workouts[0].key;
+      saveState(); closeModal(); switchView('ficha'); showToast(`Ficha de ${name} criada!`);
+    }
+
+    // AVALIAÇÃO & MEDIDAS
+    function renderAvaliacao() {
+      const s = getActiveStudent();
+      const el = document.getElementById('view-avaliacao');
+      const avs = (s.assessments || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+      const latest = avs[0];
+      const imc = latest ? calcIMC(latest.weight, latest.height) : null;
+      const rcq = (latest && latest.waist && latest.hip) ? (latest.waist / latest.hip) : null;
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-base font-bold text-white">Avaliação Física — ${esc(s.name)}</h2>
+          <button onclick="openNewAssessmentModal()" class="btn-primary px-4 py-2 text-xs flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i><span>Nova Avaliação</span></button>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="glass-card rounded-2xl p-4"><div class="text-xs text-slate-400">Peso</div><div class="text-2xl font-black text-white">${latest?latest.weight+' kg':'—'}</div></div>
+          <div class="glass-card rounded-2xl p-4"><div class="text-xs text-slate-400">IMC</div><div class="text-2xl font-black text-gold-400">${imc?imc.toFixed(1):'—'}</div></div>
+          <div class="glass-card rounded-2xl p-4"><div class="text-xs text-slate-400">% Gordura</div><div class="text-2xl font-black text-rosefit-400">${latest&&latest.bodyFat?latest.bodyFat+'%':'—'}</div></div>
+          <div class="glass-card rounded-2xl p-4"><div class="text-xs text-slate-400">RCQ</div><div class="text-2xl font-black text-white">${rcq?rcq.toFixed(2):'—'}</div></div>
+        </div>
+        <div class="glass-card rounded-2xl p-5"><div class="relative h-64"><canvas id="chart-eval-progress"></canvas></div></div>
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead><tr class="bg-obsidian-950/50 text-slate-400 border-b border-obsidian-800"><th class="py-3 px-4">Data</th><th class="py-3 px-2 text-center">Peso</th><th class="py-3 px-2 text-center">% Gord.</th><th class="py-3 px-2 text-center">Cintura</th><th class="py-3 px-2 text-center">Quadril</th><th class="py-3 px-2 text-center">Coxa</th><th class="py-3 px-4 text-right">Ação</th></tr></thead>
+              <tbody class="divide-y divide-obsidian-800">
+                ${avs.map(a => `<tr><td class="py-3 px-4 font-semibold text-gold-400">${formatDateBR(a.date)}</td><td class="py-3 px-2 text-center text-white font-bold">${a.weight}kg</td><td class="py-3 px-2 text-center text-rosefit-400">${a.bodyFat?a.bodyFat+'%':'—'}</td><td class="py-3 px-2 text-center">${a.waist||'—'}</td><td class="py-3 px-2 text-center">${a.hip||'—'}</td><td class="py-3 px-2 text-center">${a.thigh||'—'}</td><td class="py-3 px-4 text-right"><button onclick="deleteAssessment('${esc(a.id)}')" class="text-slate-400 hover:text-rosefit-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      const ordered = avs.slice().reverse();
+      if (charts.evalWeight) charts.evalWeight.destroy();
+      const cv = document.getElementById('chart-eval-progress');
+      if (cv) {
+        charts.evalWeight = new Chart(cv, {
+          type: 'line',
+          data: {
+            labels: ordered.length ? ordered.map(a => formatDateBR(a.date)) : ['Sem dados'],
+            datasets: [
+              { label: 'Peso (kg)', data: ordered.map(a => a.weight), borderColor: '#ff5c9a', tension: 0.3 },
+              { label: 'Cintura (cm)', data: ordered.map(a => a.waist || null), borderColor: '#c8f53c', tension: 0.3 },
+              { label: 'Quadril (cm)', data: ordered.map(a => a.hip || null), borderColor: '#38bdf8', tension: 0.3 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1' } } }, scales: { x: { ticks: { color: '#94a3b8' }, grid: { display: false } }, y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } } } }
+        });
+      }
+    }
+    function openNewAssessmentModal() {
+      const s = getActiveStudent();
+      const last = s.assessments[s.assessments.length - 1] || {};
+      openModal('Nova Avaliação Física', `
+        <form onsubmit="submitAssessment(event)" class="space-y-4">
+          <div class="grid grid-cols-3 gap-3">
+            <div><label class="text-xs text-slate-400 block mb-1">Data</label><input id="av-date" type="date" value="${getTodayISO()}" required class="input-dark" /></div>
+            <div><label class="text-xs text-slate-400 block mb-1">Peso (kg)</label><input id="av-weight" type="number" step="0.1" value="${last.weight||''}" required class="input-dark" /></div>
+            <div><label class="text-xs text-slate-400 block mb-1">Altura (cm)</label><input id="av-height" type="number" value="${last.height||165}" required class="input-dark" /></div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div><label class="text-xs text-slate-400 block mb-1">% Gord.</label><input id="av-bf" type="number" step="0.1" class="input-dark" /></div>
+            <div><label class="text-xs text-slate-400 block mb-1">Cintura</label><input id="av-waist" type="number" step="0.1" class="input-dark" /></div>
+            <div><label class="text-xs text-slate-400 block mb-1">Quadril</label><input id="av-hip" type="number" step="0.1" class="input-dark" /></div>
+            <div><label class="text-xs text-slate-400 block mb-1">Coxa</label><input id="av-thigh" type="number" step="0.1" class="input-dark" /></div>
+          </div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="btn-secondary px-4 py-2 text-xs">Cancelar</button><button type="submit" class="btn-primary px-4 py-2 text-xs">Salvar</button></div>
+        </form>
+      `);
+    }
+    function submitAssessment(e) {
+      e.preventDefault();
+      getActiveStudent().assessments.push({
+        id: uid('av'), date: document.getElementById('av-date').value,
+        weight: parseFloat(document.getElementById('av-weight').value),
+        height: parseFloat(document.getElementById('av-height').value),
+        bodyFat: parseFloat(document.getElementById('av-bf').value) || null,
+        waist: parseFloat(document.getElementById('av-waist').value) || null,
+        hip: parseFloat(document.getElementById('av-hip').value) || null,
+        thigh: parseFloat(document.getElementById('av-thigh').value) || null
+      });
+      saveState(); closeModal(); renderAvaliacao(); lucide.createIcons(); showToast('Avaliação registrada!');
+    }
+    function deleteAssessment(id) {
+      const s = getActiveStudent();
+      openConfirm('Excluir Avaliação', 'Apagar este registro?', () => {
+        s.assessments = s.assessments.filter(a => a.id !== id);
+        saveState(); renderAvaliacao(); lucide.createIcons();
+      });
+    }
+
+    // BIBLIOTECA
+    function renderBiblioteca() {
+      const el = document.getElementById('view-biblioteca');
+      const filtered = state.library.filter(item => {
+        const mg = libraryFilterGroup === 'Todos' || item.group === libraryFilterGroup;
+        const q = librarySearchQuery.trim().toLowerCase();
+        return mg && (!q || item.name.toLowerCase().includes(q));
+      });
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-base font-bold text-white">Biblioteca (${filtered.length} exercícios)</h2>
+          <button onclick="openAddLibExerciseModal()" class="btn-primary px-4 py-2 text-xs">+ Novo Exercício</button>
+        </div>
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <input type="text" value="${esc(librarySearchQuery)}" placeholder="Buscar exercício..." class="input-dark" oninput="librarySearchQuery=this.value; updateLibraryListOnly();" />
+          <div class="flex flex-wrap gap-1.5">
+            ${['Todos', ...MUSCLE_GROUPS].map(g => `<button onclick="libraryFilterGroup='${esc(g)}'; renderBiblioteca(); lucide.createIcons();" class="px-3 py-1 rounded-full text-[11px] font-semibold border ${libraryFilterGroup===g?'bg-rosefit-500 text-white border-rosefit-500':'bg-obsidian-950 text-slate-400 border-obsidian-700'}">${esc(g)}</button>`).join('')}
+          </div>
+        </div>
+        <div id="library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">${renderLibraryCards(filtered)}</div>
+      `;
+    }
+    function renderLibraryCards(list) {
+      const wo = getActiveWorkout(getActiveStudent());
+      return list.map(ex => `
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-obsidian-800 text-gold-400">${esc(ex.group)}</span>
+            <h4 class="text-sm font-bold text-white mt-1.5">${esc(ex.name)}</h4>
+            <p class="text-[11px] text-slate-400 mt-1">${esc(ex.tip || '')}</p>
+          </div>
+          <button onclick="sendLibToWorkout('${esc(ex.id)}')" class="btn-secondary w-full py-1.5 text-xs">Enviar p/ Treino ${wo?esc(wo.key):''}</button>
+        </div>
+      `).join('');
+    }
+    function updateLibraryListOnly() {
+      const q = librarySearchQuery.trim().toLowerCase();
+      const filtered = state.library.filter(item => (libraryFilterGroup==='Todos'||item.group===libraryFilterGroup) && (!q||item.name.toLowerCase().includes(q)));
+      const g = document.getElementById('library-grid');
+      if (g) g.innerHTML = renderLibraryCards(filtered);
+    }
+    function sendLibToWorkout(id) {
+      const item = state.library.find(x => x.id === id);
+      switchView('ficha'); openExerciseModal(null, item);
+    }
+    function openAddLibExerciseModal() {
+      openModal('Novo Exercício na Biblioteca', `
+        <form onsubmit="submitNewLibExercise(event)" class="space-y-4">
+          <div><label class="text-xs text-slate-400 block mb-1">Nome</label><input id="nl-name" required class="input-dark" /></div>
+          <div><label class="text-xs text-slate-400 block mb-1">Grupo</label><select id="nl-group" class="input-dark">${MUSCLE_GROUPS.map(g=>`<option>${esc(g)}</option>`).join('')}</select></div>
+          <div><label class="text-xs text-slate-400 block mb-1">Dica</label><input id="nl-tip" class="input-dark" /></div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="btn-secondary px-4 py-2 text-xs">Cancelar</button><button type="submit" class="btn-primary px-4 py-2 text-xs">Salvar</button></div>
+        </form>
+      `);
+    }
+    function submitNewLibExercise(e) {
+      e.preventDefault();
+      state.library.unshift({ id: uid('ex'), name: document.getElementById('nl-name').value.trim(), group: document.getElementById('nl-group').value, equipment: 'Livre', tip: document.getElementById('nl-tip').value.trim() });
+      saveState(); closeModal(); renderBiblioteca(); lucide.createIcons(); showToast('Adicionado à biblioteca!');
+    }
+
+    // FERRAMENTAS
+    function renderFerramentas() {
+      const s = getActiveStudent();
+      const last = s && s.assessments && s.assessments.length ? s.assessments[s.assessments.length - 1] : null;
+      const el = document.getElementById('view-ferramentas');
+      el.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="glass-card rounded-2xl p-6 text-center space-y-4">
+            <h3 class="text-sm font-bold text-white">Timer de Descanso</h3>
+            <div id="tool-timer-display" class="text-6xl font-black font-mono text-gold-400">${formatDuration(restSecondsLeft>0?restSecondsLeft:restTotalSeconds)}</div>
+            <div class="flex flex-wrap justify-center gap-2">
+              ${[30,45,60,90,120,180].map(sec => `<button onclick="startRestTimer(${sec},'Descanso ${sec}s')" class="btn-secondary px-3 py-1.5 text-xs font-mono">${sec}s</button>`).join('')}
+            </div>
+            <div class="flex justify-center gap-2">
+              <button onclick="toggleRestTimerPause()" class="btn-primary px-5 py-2 text-xs">${restTimerInterval && !restPaused ? 'Pausar' : 'Iniciar'}</button>
+              <button onclick="stopRestTimer()" class="btn-secondary px-4 py-2 text-xs">Zerar</button>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-6 space-y-4">
+            <h3 class="text-sm font-bold text-white">Calculadora de 1RM (Epley)</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs text-slate-400 block mb-1">Carga (kg)</label><input id="rm-weight" type="number" value="60" class="input-dark" oninput="calc1RM()" /></div>
+              <div><label class="text-xs text-slate-400 block mb-1">Reps</label><input id="rm-reps" type="number" value="10" class="input-dark" oninput="calc1RM()" /></div>
+            </div>
+            <div id="rm-result" class="bg-obsidian-950/70 rounded-xl p-4 border border-obsidian-800"></div>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <h3 class="text-sm font-bold text-white">Água &amp; Calorias Diárias (Mifflin-St Jeor)</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div><label class="text-xs text-slate-400 block mb-1">Peso (kg)</label><input id="hc-weight" type="number" value="${last?last.weight:65}" class="input-dark" oninput="calcHealth()" /></div>
+            <div><label class="text-xs text-slate-400 block mb-1">Altura (cm)</label><input id="hc-height" type="number" value="${last?last.height:165}" class="input-dark" oninput="calcHealth()" /></div>
+            <div><label class="text-xs text-slate-400 block mb-1">Idade</label><input id="hc-age" type="number" value="${s?.age||28}" class="input-dark" oninput="calcHealth()" /></div>
+            <div><label class="text-xs text-slate-400 block mb-1">Atividade</label><select id="hc-act" class="input-dark" onchange="calcHealth()"><option value="1.375">Leve</option><option value="1.55" selected>Moderado</option><option value="1.725">Intenso</option></select></div>
+          </div>
+          <div id="hc-result" class="grid grid-cols-3 gap-3"></div>
+        </div>
+      `;
+      calc1RM(); calcHealth();
+    }
+    function calc1RM() {
+      const w = parseFloat(document.getElementById('rm-weight')?.value) || 0;
+      const r = parseFloat(document.getElementById('rm-reps')?.value) || 1;
+      const rm = r === 1 ? w : w * (1 + r / 30);
+      const b = document.getElementById('rm-result');
+      if (b) b.innerHTML = `<div class="flex justify-between items-center"><span class="text-xs text-slate-400">1RM Estimado</span><strong class="text-2xl text-gold-400">${rm.toFixed(1)} kg</strong></div>`;
+    }
+    function calcHealth() {
+      const w = parseFloat(document.getElementById('hc-weight')?.value) || 0;
+      const h = parseFloat(document.getElementById('hc-height')?.value) || 0;
+      const a = parseFloat(document.getElementById('hc-age')?.value) || 0;
+      const act = parseFloat(document.getElementById('hc-act')?.value) || 1.55;
+      const tdee = Math.max(0, (10 * w + 6.25 * h - 5 * a - 161) * act);
+      const b = document.getElementById('hc-result');
+      if (b) b.innerHTML = `
+        <div class="bg-obsidian-950/70 rounded-xl p-3 border border-obsidian-800"><div class="text-[11px] text-slate-400">Água/dia</div><div class="text-lg font-bold text-sky-400">${(w*0.035).toFixed(2)} L</div></div>
+        <div class="bg-obsidian-950/70 rounded-xl p-3 border border-obsidian-800"><div class="text-[11px] text-slate-400">Manutenção</div><div class="text-lg font-bold text-white">${Math.round(tdee)} kcal</div></div>
+        <div class="bg-obsidian-950/70 rounded-xl p-3 border border-obsidian-800"><div class="text-[11px] text-slate-400">Déficit (-400)</div><div class="text-lg font-bold text-emerald-400">${Math.round(Math.max(1200,tdee-400))} kcal</div></div>
+      `;
+    }
+
+    // REST TIMER (SHARED BY BOTH PORTALS)
+    function playBeep() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        [880, 1046].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.2);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.2 + 0.18);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.2); osc.stop(ctx.currentTime + i * 0.2 + 0.2);
+        });
+      } catch (e) { /* ignore */ }
+    }
+    function startRestTimer(sec, label = 'Descanso') {
+      if (restTimerInterval) clearInterval(restTimerInterval);
+      restTotalSeconds = sec; restSecondsLeft = sec; restLabel = label; restPaused = false;
+      document.getElementById('floating-timer-bar').classList.remove('hidden');
+      updateRestDisplays();
+      restTimerInterval = setInterval(() => {
+        if (restPaused) return;
+        restSecondsLeft--;
+        updateRestDisplays();
+        if (restSecondsLeft <= 0) {
+          clearInterval(restTimerInterval); restTimerInterval = null;
+          playBeep();
+          showToast('Descanso finalizado!', 'info');
+          document.getElementById('floating-timer-bar').classList.add('hidden');
+          updateRestDisplays();
+        }
+      }, 1000);
+    }
+    function toggleRestTimerPause() {
+      if (!restTimerInterval) { startRestTimer(restTotalSeconds || 60, restLabel); return; }
+      restPaused = !restPaused;
+      updateRestDisplays();
+    }
+    function stopRestTimer() {
+      if (restTimerInterval) clearInterval(restTimerInterval);
+      restTimerInterval = null; restPaused = false; restSecondsLeft = 0;
+      document.getElementById('floating-timer-bar').classList.add('hidden');
+      updateRestDisplays();
+    }
+    function updateRestDisplays() {
+      const txt = formatDuration(Math.max(0, restSecondsLeft));
+      const f = document.getElementById('float-timer-display'); if (f) f.textContent = txt;
+      const fl = document.getElementById('float-timer-label'); if (fl) fl.textContent = restLabel;
+      const t = document.getElementById('tool-timer-display'); if (t) t.textContent = restSecondsLeft > 0 ? txt : formatDuration(restTotalSeconds);
+    }
+
+    // IMPRESSÃO
+    function renderImpressao() {
+      const s = getActiveStudent();
+      const el = document.getElementById('view-impressao');
+      el.innerHTML = `
+        <div class="no-print flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-base font-bold text-white">Ficha A4 — ${esc(s.name)}</h2>
+          <div class="flex gap-2">
+            <button onclick="copyWhatsAppSummary()" class="btn-secondary px-4 py-2 text-xs">Copiar WhatsApp</button>
+            <button onclick="window.print()" class="btn-primary px-4 py-2 text-xs">Imprimir / PDF</button>
+          </div>
+        </div>
+        <div id="print-sheet" class="bg-white text-slate-900 rounded-2xl shadow-2xl overflow-hidden max-w-4xl mx-auto">
+          <div class="print-dark-header bg-[#0d1016] text-white px-6 py-5 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 shrink-0"><svg viewBox="0 0 24 24" fill="none" stroke="#c8f53c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Leila Fit"><path d="M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.105 0-1.64-.444-2-1"/><path d="M15 14a5 5 0 0 0-7.584 2"/><path d="M9.964 6.825C8.019 7.977 9.5 13 8 15"/></svg></div>
+              <div>
+                <div class="text-xl font-black tracking-wide text-[#c8f53c]">LEILA FIT</div>
+                <div class="text-xs text-slate-300">Ficha Individual de Treinamento</div>
+              </div>
+            </div>
+            <div class="text-right text-xs text-slate-300">
+              <div><strong>Início:</strong> ${formatDateBR(s.startDate)}</div>
+              <div><strong>Validade:</strong> ${formatDateBR(s.renewDate)}</div>
+            </div>
+          </div>
+          <div class="p-6 space-y-5">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-100 rounded-xl p-4 text-xs">
+              <div><span class="text-slate-500 block">Aluno(a)</span><strong>${esc(s.name)}</strong></div>
+              <div><span class="text-slate-500 block">Objetivo</span><strong>${esc(s.goal)}</strong></div>
+              <div><span class="text-slate-500 block">Nível</span><strong>${esc(s.level)}</strong></div>
+              <div><span class="text-slate-500 block">Frequência</span><strong>${esc(s.frequency)}</strong></div>
+            </div>
+            <table class="w-full text-center text-xs border border-slate-300">
+              <thead><tr class="bg-slate-200">${WEEK_DAYS.map(d=>`<th class="py-1.5 border border-slate-300">${d.short}</th>`).join('')}</tr></thead>
+              <tbody><tr>${WEEK_DAYS.map(d=>`<td class="py-2 border border-slate-300 font-bold text-[#e63c7f]">${esc(s.weeklySchedule[d.key]||'DESCANSO')}</td>`).join('')}</tr></tbody>
+            </table>
+            ${s.workouts.map(w => `
+              <div class="page-break-inside-avoid">
+                <div class="bg-[#1a202e] text-white px-3 py-2 rounded-t-lg text-xs font-bold">${esc(w.name)}</div>
+                <table class="w-full text-xs border border-slate-300">
+                  <thead><tr class="bg-slate-100"><th class="py-1.5 px-2 text-left border border-slate-300">Exercício</th><th class="py-1.5 px-2 border border-slate-300">Séries</th><th class="py-1.5 px-2 border border-slate-300">Reps</th><th class="py-1.5 px-2 border border-slate-300">Carga</th><th class="py-1.5 px-2 border border-slate-300">Desc.</th></tr></thead>
+                  <tbody>${w.exercises.map(ex=>`<tr><td class="py-1.5 px-2 border border-slate-300 font-semibold">${esc(ex.name)}</td><td class="py-1.5 px-2 border border-slate-300 text-center">${esc(ex.sets)}</td><td class="py-1.5 px-2 border border-slate-300 text-center">${esc(ex.reps)}</td><td class="py-1.5 px-2 border border-slate-300 text-center">${esc(ex.load||'—')}</td><td class="py-1.5 px-2 border border-slate-300 text-center">${parseInt(ex.rest)||60}s</td></tr>`).join('')}</tbody>
+                </table>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function copyWhatsAppSummary() {
+      const s = getActiveStudent();
+      let lines = [`*LEILA FIT — FICHA DE TREINO*`, `Aluno(a): *${s.name}*`, `Validade: ${formatDateBR(s.renewDate)}`, ``, `*SEMANA:*`, WEEK_DAYS.map(d=>`${d.short}: ${s.weeklySchedule[d.key]||'DESCANSO'}`).join(' | '), ``];
+      s.workouts.forEach(w => {
+        lines.push(`*${w.name}*`);
+        w.exercises.forEach(e => lines.push(`• ${e.name} — ${e.sets}x${e.reps}${e.load?' ('+e.load+')':''} | Desc: ${e.rest||60}s`));
+        lines.push(``);
+      });
+      copyTextToClipboard(lines.join('\n'), 'Ficha copiada para WhatsApp!');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `leila-fit-backup-${getTodayISO()}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      showToast('Backup baixado!');
+    }
+    function importBackupJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        try {
+          const p = JSON.parse(ev.target.result);
+          if (p && Array.isArray(p.students)) { state = p; saveState(); renderApp(); showToast('Backup restaurado!'); }
+        } catch (err) { showToast('Arquivo inválido.', 'error'); }
+      };
+      r.readAsText(file); e.target.value = '';
+    }
+
+    
+    // =========================================================================
+    // VINHETA DE ABERTURA OFICIAL (COM SOM WEB AUDIO)
+    // =========================================================================
+    let vAudioCtx = null, vRaf = null, vOut = null, vAutoCloseTimer = null;
+    const vClamp = x => Math.max(0, Math.min(1, x));
+    const vEase = x => 1 - Math.pow(1 - vClamp(x), 4);
+    const vHits = [1.9, 2.5];
+
+    function drawVinhetaFrame(t) {
+      const paths = [...document.querySelectorAll('#v-arm path')];
+      if (!paths.length) return;
+      paths.forEach((el, i) => {
+        const k = vEase((t - 0.2 - i * 0.35) / 1.1);
+        el.style.strokeDasharray = 1;
+        el.style.strokeDashoffset = 1 - k;
+        el.style.opacity = k ? 1 : 0;
+      });
+      let p = 0;
+      for (const h of vHits) {
+        const d = t - h;
+        if (d > 0 && d < 0.5) p = Math.sin(Math.PI * d / 0.5);
+      }
+      const f = vEase((t - 0.9) / 1);
+      const arm = document.getElementById('v-arm');
+      if (arm) {
+        arm.style.transform = `rotate(${18 * (1 - f) - 7 * p}deg) scale(${1 + 0.08 * p})`;
+        arm.style.filter = `drop-shadow(0 0 ${4 + 22 * p}px rgba(200,245,60,${0.25 + 0.5 * p}))`;
+      }
+      paths[1].style.transform = `translateY(${-1.3 * p}px)`;
+      const d = t - vHits[1] - 0.25;
+      const ring = document.getElementById('v-ring');
+      if (ring) {
+        ring.style.opacity = d > 0 ? 0.7 * (1 - vClamp(d)) : 0;
+        ring.style.transform = `scale(${1 + vEase(d)})`;
+      }
+      const n = vEase((t - 3) / 0.9);
+      const nameEl = document.getElementById('v-name');
+      if (nameEl) {
+        nameEl.style.opacity = n;
+        nameEl.style.letterSpacing = (1 - n) * 0.18 + 'em';
+        nameEl.style.transform = `translateY(${(1 - n) * 30}px)`;
+      }
+      const lineEl = document.getElementById('v-line');
+      if (lineEl) lineEl.style.width = (36 * vEase((t - 3.4) / 0.8)) + '%';
+    }
+
+    function vEnv(node, at, a, dur, v) {
+      const g = vAudioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(v, at + a);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      node.connect(g).connect(vOut);
+      node.start(at);
+      node.stop(at + dur);
+    }
+    function vTone(f1, f2, at, a, dur, v) {
+      const o = vAudioCtx.createOscillator();
+      o.frequency.setValueAtTime(f1, at);
+      o.frequency.exponentialRampToValueAtTime(f2, at + dur);
+      vEnv(o, at, a, dur, v);
+    }
+    function vWhoosh(at, dur, v) {
+      const n = vAudioCtx.createBufferSource();
+      const buf = vAudioCtx.createBuffer(1, vAudioCtx.sampleRate * dur, vAudioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      n.buffer = buf;
+      const q = vAudioCtx.createBiquadFilter();
+      q.type = 'bandpass';
+      q.Q.value = 1.2;
+      q.frequency.setValueAtTime(200, at);
+      q.frequency.exponentialRampToValueAtTime(3000, at + dur);
+      n.connect(q);
+      const g = vAudioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(v, at + dur * 0.8);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      q.connect(g).connect(vOut);
+      n.start(at);
+    }
+
+    function playVinheta(withSound = false, autoDismiss = false) {
+      if (vRaf) cancelAnimationFrame(vRaf);
+      if (vAutoCloseTimer) clearTimeout(vAutoCloseTimer);
+      const splash = document.getElementById('intro-splash');
+      if (splash) splash.classList.remove('hidden-splash');
+
+      if (withSound) {
+        try {
+          if (vAudioCtx) vAudioCtx.close();
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            vAudioCtx = new AC();
+            vAudioCtx.resume();
+            vOut = vAudioCtx.createDynamicsCompressor();
+            vOut.connect(vAudioCtx.destination);
+            const s = vAudioCtx.currentTime + 0.05;
+            vWhoosh(s + 0.1, 1.7, 0.25);
+            vHits.forEach(h => vTone(110, 38, s + h + 0.2, 0.01, 0.6, 0.9));
+            [130.81, 196, 261.63, 329.63, 392].forEach(f => vTone(f, f, s + 3, 0.15, 2.4, 0.13));
+            const loop = () => {
+              const t = Math.max(0, vAudioCtx.currentTime - s);
+              drawVinhetaFrame(t);
+              if (t < 4.9) vRaf = requestAnimationFrame(loop);
+              else if (autoDismiss) vAutoCloseTimer = setTimeout(dismissIntro, 500);
+            };
+            vRaf = requestAnimationFrame(loop);
+            return;
+          }
+        } catch (e) { /* fallback to silent animation */ }
+      }
+
+      const startMs = performance.now();
+      const loopSilent = () => {
+        const t = (performance.now() - startMs) / 1000;
+        drawVinhetaFrame(t);
+        if (t < 4.9) vRaf = requestAnimationFrame(loopSilent);
+        else if (autoDismiss) vAutoCloseTimer = setTimeout(dismissIntro, 600);
+      };
+      vRaf = requestAnimationFrame(loopSilent);
+    }
+
+    function dismissIntro() {
+      if (vRaf) cancelAnimationFrame(vRaf);
+      if (vAutoCloseTimer) clearTimeout(vAutoCloseTimer);
+      const splash = document.getElementById('intro-splash');
+      if (splash) splash.classList.add('hidden-splash');
+    }
+
+    function replayIntroWithSound() {
+      playVinheta(true, true);
+    }
+
+    // INIT
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+      const sideSel = document.getElementById('sidebar-student-select');
+      if (sideSel) sideSel.addEventListener('change', (e) => {
+        state.activeStudentId = e.target.value;
+        state.activeWorkoutKey = getActiveStudent()?.workouts[0]?.key || 'A';
+        saveState(); renderCurrentAdminView();
+      });
+      document.getElementById('modal-backdrop').addEventListener('click', (e) => { if (e.target.id === 'modal-backdrop') closeModal(); });
+      renderApp();
+      if (!state.role) playVinheta(false, false); else dismissIntro();
+    });
+  </script>
+</body>
+</html>
